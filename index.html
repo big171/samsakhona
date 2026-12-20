@@ -236,6 +236,7 @@
 
   <script>
     const WHATSAPP_PHONE = '79611232828';
+    const FREE_WITH_DISH_IDS = new Set([701, 702]); // Чай и кофе
 
     const UI_TEXT = {
       ru: {
@@ -256,6 +257,7 @@
         clearCart: 'Очистить корзину',
         cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
         hit: 'Хит',
+        freeLabel: 'Бесплатно',
         orderHeader: 'Заказ (Самсахона №1, Балабаново):',
         toastCopied: 'Текст заказа скопирован!',
         toastCartCleared: 'Корзина очищена',
@@ -278,6 +280,7 @@
         clearCart: 'Clear Cart',
         cartEmpty: 'Your cart is empty.',
         hit: 'Hit',
+        freeLabel: 'Free',
         orderHeader: 'Order (Samsakhona №1, Balabanovo):',
         toastCopied: 'Order text copied!',
         toastCartCleared: 'Cart cleared',
@@ -300,6 +303,7 @@
         clearCart: 'Xóa giỏ hàng',
         cartEmpty: 'Giỏ hàng trống.',
         hit: 'Bán chạy',
+        freeLabel: 'Miễn phí',
         orderHeader: 'Đơn hàng (Samsakhona №1, Balabanovo):',
         toastCopied: 'Đã sao chép đơn hàng!',
         toastCartCleared: 'Đã xóa giỏ hàng',
@@ -322,6 +326,7 @@
         clearCart: 'Savatni tozalash',
         cartEmpty: 'Savat bo‘sh.',
         hit: 'Xit',
+        freeLabel: 'Bepul',
         orderHeader: 'Buyurtma (Samsaxona №1, Balabanovo):',
         toastCopied: 'Buyurtma matni nusxalandi!',
         toastCartCleared: 'Savat tozalandi',
@@ -330,6 +335,7 @@
 
     const CATEGORIES = [
       { id: 'all', ru: 'Все', en: 'All', vi: 'Tất cả', uz: 'Hammasi' },
+      { id: 'hits', ru: 'Хиты', en: 'Hits', vi: 'Bán chạy', uz: 'Xitlar' },
       { id: 'shashlik', ru: 'Шашлык', en: 'Skewers', vi: 'Thịt nướng', uz: 'Shashlik' },
       { id: 'soups', ru: 'Первые блюда', en: 'Soups', vi: 'Súp', uz: 'Birinchi taomlar' },
       { id: 'mains', ru: 'Вторые блюда', en: 'Main Dishes', vi: 'Món chính', uz: 'Ikkinchi taomlar' },
@@ -650,13 +656,28 @@
       renderMenu();
     }
 
+    function hasMainOrderInCart() {
+      return Object.entries(cart).some(([id, qty]) => qty > 0 && !FREE_WITH_DISH_IDS.has(Number(id)));
+    }
+
+    function getEffectiveUnitPrice(item, hasMainOrder) {
+      if (FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder) {
+        return 0;
+      }
+      return item.price;
+    }
+
     function renderMenu() {
       const grid = document.getElementById('menu-grid');
       const empty = document.getElementById('empty-state');
+      const hasMainOrder = hasMainOrderInCart();
 
       const filtered = menuItems.filter(item => {
         if (!item.available) return false;
-        const matchCat = activeCategoryId === 'all' || item.categoryId === activeCategoryId;
+        const matchCat =
+          activeCategoryId === 'all' ||
+          (activeCategoryId === 'hits' && item.badge) ||
+          item.categoryId === activeCategoryId;
         const nameAll = Object.values(item.name).join(' ').toLowerCase();
         const descAll = Object.values(item.desc).join(' ').toLowerCase();
         const matchSearch = !searchQuery || nameAll.includes(searchQuery) || descAll.includes(searchQuery);
@@ -676,6 +697,7 @@
         const name = item.name[currentLang] || item.name.ru;
         const desc = item.desc[currentLang] || item.desc.ru;
         const catName = getCategoryLabel(item.categoryId);
+        const isFreeDrink = FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder;
 
         const mediaHtml = item.photo
           ? `
@@ -689,6 +711,10 @@
             <div class="hidden w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>
           `
           : `<div class="flex w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>`;
+
+        const priceHtml = isFreeDrink
+          ? `<span class="text-sm font-extrabold text-gold-dark whitespace-nowrap">${t('freeLabel')} <span class="line-through text-muted text-xs font-normal">${item.price} ₽</span></span>`
+          : `<span class="text-base font-extrabold text-ink whitespace-nowrap">${item.price} ₽</span>`;
 
         return `
           <article class="bg-surface border border-bordergold rounded-2xl p-3.5 flex gap-3.5 shadow-sm hover:border-gold hover:shadow-md transition animate-fade-up">
@@ -718,7 +744,7 @@
               </div>
 
               <div class="mt-2.5 flex items-center justify-between gap-2">
-                <span class="text-base font-extrabold text-ink whitespace-nowrap">${item.price} ₽</span>
+                ${priceHtml}
                 ${
                   qty > 0
                     ? `
@@ -756,27 +782,31 @@
     }
 
     function getCartTotals() {
+      const hasMainOrder = hasMainOrderInCart();
       let count = 0;
       let sum = 0;
       Object.entries(cart).forEach(([id, qty]) => {
         const item = menuItems.find(i => i.id === Number(id));
         if (item) {
           count += qty;
-          sum += item.price * qty;
+          sum += getEffectiveUnitPrice(item, hasMainOrder) * qty;
         }
       });
       return { count, sum };
     }
 
     function buildOrderText() {
+      const hasMainOrder = hasMainOrderInCart();
       const lines = [t('orderHeader')];
       let total = 0;
       Object.entries(cart).forEach(([id, qty]) => {
         const item = menuItems.find(i => i.id === Number(id));
         if (item) {
-          const lineSum = item.price * qty;
+          const unitPrice = getEffectiveUnitPrice(item, hasMainOrder);
+          const lineSum = unitPrice * qty;
           total += lineSum;
-          lines.push(`• ${item.name[currentLang] || item.name.ru} × ${qty} — ${lineSum} ₽`);
+          const pricePart = unitPrice === 0 ? t('freeLabel') : `${lineSum} ₽`;
+          lines.push(`• ${item.name[currentLang] || item.name.ru} × ${qty} — ${pricePart}`);
         }
       });
       lines.push(`${t('total')}: ${total} ₽`);
@@ -815,6 +845,7 @@
     function renderCartModalItems() {
       const list = document.getElementById('cart-items-list');
       const entries = Object.entries(cart);
+      const hasMainOrder = hasMainOrderInCart();
 
       if (entries.length === 0) {
         list.innerHTML = `<p class="text-sm text-muted text-center py-6">${t('cartEmpty')}</p>`;
@@ -825,11 +856,15 @@
         const item = menuItems.find(i => i.id === Number(id));
         if (!item) return '';
         const name = item.name[currentLang] || item.name.ru;
+        const unitPrice = getEffectiveUnitPrice(item, hasMainOrder);
+        const lineText = unitPrice === 0
+          ? `${t('freeLabel')} (${item.price} ₽ × ${qty})`
+          : `${unitPrice} ₽ × ${qty} = ${unitPrice * qty} ₽`;
         return `
           <div class="flex items-center justify-between gap-3 py-2 border-b border-bordergold last:border-0">
             <div class="min-w-0">
               <div class="text-sm font-bold text-ink truncate">${name}</div>
-              <div class="text-xs text-muted">${item.price} ₽ × ${qty} = ${item.price * qty} ₽</div>
+              <div class="text-xs text-muted">${lineText}</div>
             </div>
             <div class="inline-flex items-center gap-1.5 bg-cream rounded-xl p-1 border border-bordergold shrink-0">
               <button type="button" onclick="changeCartQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:border-gold transition">−</button>
