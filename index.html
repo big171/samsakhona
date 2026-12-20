@@ -237,6 +237,8 @@
   <script>
     const WHATSAPP_PHONE = '79611232828';
     const FREE_WITH_DISH_IDS = new Set([701, 702]); // Чай и кофе
+    const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']); // Не активируют акцию
+    const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]); // Лепёшки и кульча не активируют акцию
 
     const UI_TEXT = {
       ru: {
@@ -657,7 +659,14 @@
     }
 
     function hasMainOrderInCart() {
-      return Object.entries(cart).some(([id, qty]) => qty > 0 && !FREE_WITH_DISH_IDS.has(Number(id)));
+      return Object.entries(cart).some(([id, qty]) => {
+        if (qty <= 0) return false;
+        const numId = Number(id);
+        if (FREE_WITH_DISH_IDS.has(numId) || EXCLUDED_FROM_PROMO_IDS.has(numId)) return false;
+        const item = menuItems.find(i => i.id === numId);
+        if (!item) return false;
+        return !EXCLUDED_FROM_PROMO_CATS.has(item.categoryId);
+      });
     }
 
     function getEffectiveUnitPrice(item, hasMainOrder) {
