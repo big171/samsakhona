@@ -168,8 +168,10 @@
   <!-- ПОДВАЛ -->
   <footer class="border-t-2 border-gold bg-ink text-cream/80 py-6 px-4 text-center text-xs">
     <p class="font-serif font-bold text-gold text-base">Самсахона №1 · SAMSAKHONA №1</p>
-    <p class="mt-1"><span id="ui-footer-address">г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных</span> · <a href="tel:+79611232828" class="text-cream font-bold hover:text-gold transition">+7 (961) 123-28-28</a></p>
-    <p id="ui-footer-note" class="mt-2 text-cream/50">При заказе любого блюда — чай или кофе бесплатно. Все цены указаны в рублях (₽).</p>
+    <p id="ui-footer-address" class="mt-1">г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных</p>
+    <p class="mt-2">
+      <a href="tel:+79611232828" class="inline-block text-gold font-extrabold text-sm hover:text-amber-300 transition">+7 (961) 123-28-28</a>
+    </p>
   </footer>
 
   <!-- ПЛАВАЮЩАЯ ПАНЕЛЬ КОРЗИНЫ -->
@@ -240,6 +242,19 @@
     const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']); // Не активируют акцию
     const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]); // Лепёшки и кульча не активируют акцию
 
+    // Приоритет сортировки для вкладки «Хиты»: самса, плов, супы, вторые, шашлык
+    const HITS_PRIORITY = {
+      501: 1, // Самса в тандыре
+      306: 2, // Плов
+      202: 3, // Шурпа из баранины
+      204: 4, // Лагман уйгурский
+      301: 5, // Казан-кебаб из говядины
+      304: 6, // Манты (5 шт.)
+      102: 7, // Сырный люля-кебаб
+      105: 8, // Шашлык из говядины
+      107: 9, // Шашлык из баранины
+    };
+
     const UI_TEXT = {
       ru: {
         brand: 'Самсахона №1',
@@ -251,7 +266,6 @@
         emptyTitle: 'Ничего не найдено',
         emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
         showAll: 'Показать всё меню',
-        footerNote: 'При заказе любого блюда — чай или кофе бесплатно. Все цены указаны в рублях (₽).',
         cartTitle: 'Ваш заказ',
         total: 'Итого',
         copyOrder: 'Скопировать заказ',
@@ -274,7 +288,6 @@
         emptyTitle: 'Nothing found',
         emptyDesc: 'Try another search query or choose a different category.',
         showAll: 'Show full menu',
-        footerNote: 'Free tea or coffee with any dish order. Prices in RUB (₽).',
         cartTitle: 'Your Order',
         total: 'Total',
         copyOrder: 'Copy Order',
@@ -297,7 +310,6 @@
         emptyTitle: 'Không tìm thấy món nào',
         emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
         showAll: 'Xem toàn bộ menu',
-        footerNote: 'Tặng trà hoặc cà phê khi đặt món. Giá tính bằng rúp (₽).',
         cartTitle: 'Đơn của bạn',
         total: 'Tổng cộng',
         copyOrder: 'Sao chép đơn',
@@ -320,7 +332,6 @@
         emptyTitle: 'Hech narsa topilmadi',
         emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
         showAll: 'Butun menyuni ko‘rsatish',
-        footerNote: 'Istalgan taomga choy yoki kofe bepul. Narxlar rublda (₽).',
         cartTitle: 'Buyurtmangiz',
         total: 'Jami',
         copyOrder: 'Nusxalash',
@@ -585,7 +596,6 @@
       document.getElementById('ui-empty-desc').textContent = t('emptyDesc');
       document.getElementById('ui-show-all-btn').textContent = t('showAll');
       document.getElementById('ui-footer-address').textContent = t('address');
-      document.getElementById('ui-footer-note').textContent = t('footerNote');
       document.getElementById('ui-cart-bar-label').textContent = t('cartTitle');
       document.getElementById('ui-cart-modal-title').textContent = t('cartTitle');
       document.getElementById('ui-cart-total-label').textContent = t('total');
@@ -681,17 +691,24 @@
       const empty = document.getElementById('empty-state');
       const hasMainOrder = hasMainOrderInCart();
 
-      const filtered = menuItems.filter(item => {
-        if (!item.available) return false;
-        const matchCat =
-          activeCategoryId === 'all' ||
-          (activeCategoryId === 'hits' && item.badge) ||
-          item.categoryId === activeCategoryId;
-        const nameAll = Object.values(item.name).join(' ').toLowerCase();
-        const descAll = Object.values(item.desc).join(' ').toLowerCase();
-        const matchSearch = !searchQuery || nameAll.includes(searchQuery) || descAll.includes(searchQuery);
-        return matchCat && matchSearch;
-      });
+      const filtered = menuItems
+        .filter(item => {
+          if (!item.available) return false;
+          const matchCat =
+            activeCategoryId === 'all' ||
+            (activeCategoryId === 'hits' && item.badge) ||
+            item.categoryId === activeCategoryId;
+          const nameAll = Object.values(item.name).join(' ').toLowerCase();
+          const descAll = Object.values(item.desc).join(' ').toLowerCase();
+          const matchSearch = !searchQuery || nameAll.includes(searchQuery) || descAll.includes(searchQuery);
+          return matchCat && matchSearch;
+        })
+        .sort((a, b) => {
+          if (activeCategoryId !== 'hits') return 0;
+          const pa = HITS_PRIORITY[a.id] ?? 999;
+          const pb = HITS_PRIORITY[b.id] ?? 999;
+          return pa - pb;
+        });
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
