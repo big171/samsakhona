@@ -195,9 +195,12 @@
   <!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ -->
   <div id="cart-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
     <div class="bg-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-gold animate-fade-up">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl">
-        <h3 id="ui-cart-modal-title" class="font-serif text-xl font-extrabold text-gold">Ваш заказ</h3>
-        <button type="button" onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center">✕</button>
+      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl gap-2">
+        <div class="min-w-0">
+          <h3 id="ui-cart-modal-title" class="font-serif text-xl font-extrabold text-gold">Ваш заказ</h3>
+          <div id="cart-order-number" class="text-xs font-bold text-cream/85 mt-0.5"></div>
+        </div>
+        <button type="button" onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center shrink-0">✕</button>
       </div>
 
       <div id="cart-items-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
@@ -267,6 +270,7 @@
         emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
         showAll: 'Показать всё меню',
         cartTitle: 'Ваш заказ',
+        orderNumberPrefix: 'Номер заказа:',
         total: 'Итого',
         copyOrder: 'Скопировать заказ',
         waBtn: 'В WhatsApp',
@@ -274,7 +278,7 @@
         cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
         hit: 'Хит',
         freeLabel: 'Бесплатно',
-        orderHeader: 'Заказ (Самсахона №1, Балабаново):',
+        orderHeader: 'Заказ (Самсахона №1, Балабаново)',
         toastCopied: 'Текст заказа скопирован!',
         toastCartCleared: 'Корзина очищена',
       },
@@ -289,6 +293,7 @@
         emptyDesc: 'Try another search query or choose a different category.',
         showAll: 'Show full menu',
         cartTitle: 'Your Order',
+        orderNumberPrefix: 'Order #:',
         total: 'Total',
         copyOrder: 'Copy Order',
         waBtn: 'WhatsApp',
@@ -296,7 +301,7 @@
         cartEmpty: 'Your cart is empty.',
         hit: 'Hit',
         freeLabel: 'Free',
-        orderHeader: 'Order (Samsakhona №1, Balabanovo):',
+        orderHeader: 'Order (Samsakhona №1, Balabanovo)',
         toastCopied: 'Order text copied!',
         toastCartCleared: 'Cart cleared',
       },
@@ -311,6 +316,7 @@
         emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
         showAll: 'Xem toàn bộ menu',
         cartTitle: 'Đơn của bạn',
+        orderNumberPrefix: 'Mã đơn:',
         total: 'Tổng cộng',
         copyOrder: 'Sao chép đơn',
         waBtn: 'WhatsApp',
@@ -318,7 +324,7 @@
         cartEmpty: 'Giỏ hàng trống.',
         hit: 'Bán chạy',
         freeLabel: 'Miễn phí',
-        orderHeader: 'Đơn hàng (Samsakhona №1, Balabanovo):',
+        orderHeader: 'Đơn hàng (Samsakhona №1, Balabanovo)',
         toastCopied: 'Đã sao chép đơn hàng!',
         toastCartCleared: 'Đã xóa giỏ hàng',
       },
@@ -333,6 +339,7 @@
         emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
         showAll: 'Butun menyuni ko‘rsatish',
         cartTitle: 'Buyurtmangiz',
+        orderNumberPrefix: 'Buyurtma №:',
         total: 'Jami',
         copyOrder: 'Nusxalash',
         waBtn: 'WhatsApp',
@@ -340,7 +347,7 @@
         cartEmpty: 'Savat bo‘sh.',
         hit: 'Xit',
         freeLabel: 'Bepul',
-        orderHeader: 'Buyurtma (Samsaxona №1, Balabanovo):',
+        orderHeader: 'Buyurtma (Samsaxona №1, Balabanovo)',
         toastCopied: 'Buyurtma matni nusxalandi!',
         toastCartCleared: 'Savat tozalandi',
       },
@@ -361,49 +368,49 @@
     const DEFAULT_MENU_ITEMS = [
       {
         id: 101, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🍢',
-        photo: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/lula_beef.PNG',
         name: { ru: 'Люля-кебаб из говядины', en: 'Beef Lula Kebab', vi: 'Lula-kabob bò', uz: 'Mol go‘shtidan lula-kabob' },
         desc: { ru: 'Сочный рубленый фарш из говядины с добавлением зелени и лука.', en: 'Juicy minced beef with herbs and onion.', vi: 'Thịt bò băm với rau thơm và hành.', uz: 'Ko‘kat va piyoz qo‘shilgan shirali mol qiymasi.' },
       },
       {
         id: 102, categoryId: 'shashlik', price: 290, badge: true, available: true, icon: '🧀',
-        photo: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/lula_cheese.PNG',
         name: { ru: 'Сырный люля-кебаб', en: 'Cheese Lula Kebab', vi: 'Lula-kabob phô mai', uz: 'Pishloqli lula-kabob' },
         desc: { ru: 'Сочный рубленый фарш из говядины с добавлением тянущегося сыра, зелени и лука.', en: 'Juicy minced beef with melted cheese, herbs, and onion.', vi: 'Thịt bò băm kèm phô mai kéo sợi và rau thơm.', uz: 'Eriydigan pishloq, ko‘kat va piyozli mol qiymasi.' },
       },
       {
         id: 103, categoryId: 'shashlik', price: 280, badge: false, available: true, icon: '🍗',
-        photo: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/shashlik_chicken.PNG',
         name: { ru: 'Шашлык из курицы', en: 'Chicken Shashlik', vi: 'Thịt gà nướng', uz: 'Tovuq shashlik' },
         desc: { ru: 'Сочные кусочки куриного филе в ароматном маринаде со специями.', en: 'Juicy chicken fillet in aromatic spice marinade.', vi: 'Phi lê gà tẩm gia vị nướng thơm.', uz: 'Xushbo‘y marinaddagi tovuq filesi shashligi.' },
       },
       {
         id: 104, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🥗',
-        photo: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/veg_assorti.PNG',
         name: { ru: 'Овощное ассорти', en: 'Grilled Vegetables', vi: 'Rau củ nướng', uz: 'Sabzavotli assorti' },
         desc: { ru: 'Запечённые на углях томаты, сладкий болгарский перец и баклажаны.', en: 'Charcoal-grilled tomatoes, bell peppers, and eggplants.', vi: 'Cà chua, ớt chuông và cà tím nướng than.', uz: 'Cho‘g‘da pishirilgan pomidor, bulg‘or qalampiri va baqlajon.' },
       },
       {
         id: 105, categoryId: 'shashlik', price: 300, badge: true, available: true, icon: '🥩',
-        photo: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/shashlik_beef.PNG',
         name: { ru: 'Шашлык из говядины', en: 'Beef Shashlik', vi: 'Thịt bò nướng', uz: 'Mol go‘shti shashlik' },
         desc: { ru: 'Самое мягкое и отборное мясо. Готовится на углях с кусочками нежного курдюка.', en: 'Tender selected beef grilled on charcoal with fat tail.', vi: 'Thịt bò mềm nướng than kèm mỡ đuôi.', uz: 'Mayin dumba yog‘i bilan cho‘g‘da pishirilgan mol go‘shti.' },
       },
       {
         id: 106, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🍄',
-        photo: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/mushrooms_grill.PNG',
         name: { ru: 'Шампиньоны на мангале', en: 'Grilled Champignons', vi: 'Nấm nướng than', uz: 'Qo‘rada shampinion' },
         desc: { ru: 'Цельные сочные грибы, томлённые со специями и ароматным маслом.', en: 'Whole juicy mushrooms braised with spices and oil.', vi: 'Nấm tươi ướp gia vị và dầu thơm.', uz: 'Ziravor va xushbo‘y yog‘da pishirilgan qo‘ziqorin.' },
       },
       {
         id: 107, categoryId: 'shashlik', price: 350, badge: true, available: true, icon: '🍖',
-        photo: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/shashlik_lamb.PNG',
         name: { ru: 'Шашлык из баранины', en: 'Lamb Shashlik', vi: 'Thịt cừu nướng', uz: 'Qo‘y go‘shti shashlik' },
         desc: { ru: 'Нежная баранина, приготовленная со специями и тонким ароматом дымка.', en: 'Tender lamb with spices and light smoky aroma.', vi: 'Thịt cừu nướng thơm mùi khói.', uz: 'Ziravor va tutun hidli yumshoq qo‘y go‘shti.' },
       },
       {
         id: 108, categoryId: 'shashlik', price: 200, badge: false, available: true, icon: '🥔',
-        photo: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/potato_kurdyuk.PNG',
         name: { ru: 'Картофель с курдюком', en: 'Potatoes with Fat Tail', vi: 'Khoai tây nướng mỡ', uz: 'Dumbali kartoshka' },
         desc: { ru: 'Ломтики картофеля, запечённые на углях поочерёдно с кусочками курдюка.', en: 'Potato slices grilled alternately with fat tail.', vi: 'Khoai tây nướng xen kẽ mỡ đuôi.', uz: 'Dumba bilan navbatma-navbat cho‘g‘da pishirilgan kartoshka.' },
       },
@@ -415,13 +422,13 @@
       },
       {
         id: 202, categoryId: 'soups', price: 400, badge: true, available: true, icon: '🥣',
-        photo: './photos/shurpa.PNG',
+        photo: './photos/shurpa_lamb.PNG',
         name: { ru: 'Шурпа из баранины', en: 'Lamb Shurpa', vi: 'Súp cừu Shurpa', uz: 'Qo‘y go‘shtli sho‘rva' },
         desc: { ru: 'Наваристый бульон из баранины со свежими овощами и зеленью.', en: 'Rich lamb broth with fresh vegetables and herbs.', vi: 'Nước dùng cừu đậm đà với rau thơm.', uz: 'Yangi sabzavot va ko‘katli qo‘y go‘shti sho‘rvasi.' },
       },
       {
         id: 203, categoryId: 'soups', price: 350, badge: false, available: true, icon: '🥟',
-        photo: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/chuchvara.PNG',
         name: { ru: 'Чучвара (пельмени)', en: 'Chuchvara Dumpling Soup', vi: 'Súp hoành thánh', uz: 'Chuchvara' },
         desc: { ru: 'Домашние пельмени в густом говяжьем бульоне с овощами и зеленью.', en: 'Homemade dumplings in rich beef broth with herbs.', vi: 'Hoành thánh trong nước dùng bò đậm đà.', uz: 'Go‘shtli bulyon, sabzavot va ko‘katli chuchvara.' },
       },
@@ -433,19 +440,19 @@
       },
       {
         id: 301, categoryId: 'mains', price: 550, badge: true, available: true, icon: '🍲',
-        photo: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/kazan_kebab.PNG',
         name: { ru: 'Казан-кебаб из говядины', en: 'Beef Kazan Kebab', vi: 'Kazan-kebab bò', uz: 'Mol go‘shtidan qozon-kabob' },
         desc: { ru: 'Нежная говядина с золотистым картофелем фри, свежими овощами, луком и зеленью.', en: 'Tender beef with golden fries, fresh vegetables, and herbs.', vi: 'Thịt bò mềm kèm khoai tây chiên và rau tươi.', uz: 'Fri kartoshkasi, sabzavot va ko‘katli qozon-kabob.' },
       },
       {
         id: 302, categoryId: 'mains', price: 500, badge: false, available: true, icon: '🥟',
-        photo: './photos/manty.PNG',
+        photo: './photos/khinkali.PNG',
         name: { ru: 'Хинкали (4 шт.)', en: 'Khinkali (4 pcs)', vi: 'Khinkali (4 cái)', uz: 'Xinkali (4 dona)' },
         desc: { ru: 'Сочные традиционные хинкали с ароматным бульоном внутри, рубленым мясом, зеленью и специями.', en: 'Juicy khinkali with broth, minced meat, and herbs.', vi: 'Khinkali nhân thịt băm và nước dùng.', uz: 'Ichida bulyoni bor an’anaviy xinkali.' },
       },
       {
         id: 303, categoryId: 'mains', price: 150, badge: false, available: true, icon: '🥟',
-        photo: './photos/manty.PNG',
+        photo: './photos/khinkali.PNG',
         name: { ru: 'Хинкали (1 шт.)', en: 'Khinkali (1 pc)', vi: 'Khinkali (1 cái)', uz: 'Xinkali (1 dona)' },
         desc: { ru: 'Одна порционная штука сочных хинкали.', en: 'Single piece of juicy khinkali.', vi: '1 cái khinkali.', uz: '1 dona xinkali.' },
       },
@@ -469,25 +476,25 @@
       },
       {
         id: 401, categoryId: 'salads', price: 170, badge: false, available: true, icon: '🍅',
-        photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/shakarob.PNG',
         name: { ru: 'Шакороб', en: 'Shakarob', vi: 'Salad Shakarob', uz: 'Shakarob' },
         desc: { ru: 'Свежие спелые помидоры, огурцы, тонко нарезанный лук и ароматная зелень.', en: 'Ripe tomatoes, cucumbers, thinly sliced onion, and herbs.', vi: 'Cà chua, dưa leo, hành thái mỏng và rau thơm.', uz: 'Pomidor, bodring, yupqa piyoz va ko‘kat.' },
       },
       {
         id: 402, categoryId: 'salads', price: 190, badge: false, available: true, icon: '🌶️',
-        photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/achichuk.PNG',
         name: { ru: 'Ачичук', en: 'Achichuk', vi: 'Salad Achichuk', uz: 'Achchiq-chuchuk' },
         desc: { ru: 'Пикантный салат из спелых томатов, сладкого лука и острого перца.', en: 'Spicy salad of ripe tomatoes, sweet onion, and chili.', vi: 'Salad cà chua, hành tây và ớt cay.', uz: 'Pomidor, shirin piyoz va achchiq qalampir salati.' },
       },
       {
         id: 403, categoryId: 'salads', price: 380, badge: false, available: true, icon: '🥗',
-        photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/choban.PNG',
         name: { ru: 'Чобан-салат', en: 'Choban Salad', vi: 'Salad Choban', uz: 'Cho‘pon salati' },
         desc: { ru: 'Свежие овощи с острым перцем, красным луком, зеленью и национальным сыром «Чанах».', en: 'Fresh vegetables, chili, red onion, herbs, and Chanakh cheese.', vi: 'Rau tươi, ớt, hành tím và phô mai.', uz: 'Sabzavot, qalampir, ko‘kat va pishloqli salat.' },
       },
       {
         id: 404, categoryId: 'salads', price: 450, badge: false, available: true, icon: '🫒',
-        photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/greek_salad.PNG',
         name: { ru: 'Греческий салат', en: 'Greek Salad', vi: 'Salad Hy Lạp', uz: 'Yunoncha salat' },
         desc: { ru: 'Свежие огурцы, томаты, салат айсберг, маслины, сыр фета и орегано.', en: 'Cucumbers, tomatoes, iceberg lettuce, olives, feta, and oregano.', vi: 'Dưa leo, cà chua, xà lách, ô liu và phô mai feta.', uz: 'Bodring, pomidor, aysberg, zaytun va fetali salat.' },
       },
@@ -499,25 +506,25 @@
       },
       {
         id: 502, categoryId: 'bread', price: 60, badge: false, available: true, icon: '🫓',
-        photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/lepeshka.PNG',
         name: { ru: 'Лепёшка (1 шт.)', en: 'Flatbread (1 pc)', vi: 'Bánh mì dẹt (1 cái)', uz: 'Non (1 dona)' },
         desc: { ru: 'Целая горячая лепёшка из тандыра.', en: 'Whole hot tandoor flatbread.', vi: '1 ổ bánh mì dẹt nóng.', uz: 'Butun issiq tandir non.' },
       },
       {
         id: 503, categoryId: 'bread', price: 30, badge: false, available: true, icon: '🫓',
-        photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/lepeshka.PNG',
         name: { ru: 'Лепёшка (1/2)', en: 'Flatbread (1/2)', vi: 'Bánh mì dẹt (1/2)', uz: 'Non (1/2)' },
         desc: { ru: 'Половина лепёшки.', en: 'Half flatbread.', vi: 'Nửa ổ bánh mì.', uz: 'Yarimta non.' },
       },
       {
         id: 504, categoryId: 'bread', price: 20, badge: false, available: true, icon: '🫓',
-        photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/lepeshka.PNG',
         name: { ru: 'Лепёшка (1/4)', en: 'Flatbread (1/4)', vi: 'Bánh mì dẹt (1/4)', uz: 'Non (1/4)' },
         desc: { ru: 'Четверть лепёшки.', en: 'Quarter flatbread.', vi: '1/4 ổ bánh mì.', uz: 'Chorak non.' },
       },
       {
         id: 505, categoryId: 'bread', price: 30, badge: false, available: true, icon: '🥖',
-        photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+        photo: './photos/kulcha.PNG',
         name: { ru: 'Кульча (1 шт.)', en: 'Kulcha (1 pc)', vi: 'Bánh Kulcha', uz: 'Kulcha (1 dona)' },
         desc: { ru: 'Традиционная лепёшка-кульча.', en: 'Traditional kulcha bread.', vi: 'Bánh kulcha truyền thống.', uz: 'An’anaviy kulcha.' },
       },
@@ -553,6 +560,38 @@
     let searchQuery = '';
     let cart = {};
     let expandedItems = {};
+    let currentOrderNumber = '';
+
+    function generateOrderNumber() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const datePart = `${pad(now.getDate())}${pad(now.getMonth() + 1)}`;
+      const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}`;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let rand = '';
+      for (let i = 0; i < 2; i++) {
+        rand += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return `S1-${datePart}-${timePart}-${rand}`;
+    }
+
+    function ensureOrderNumber() {
+      if (!currentOrderNumber) {
+        currentOrderNumber = generateOrderNumber();
+      }
+      return currentOrderNumber;
+    }
+
+    function renderOrderNumberBadge() {
+      const el = document.getElementById('cart-order-number');
+      if (!el) return;
+      const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+      if (entries.length === 0) {
+        el.textContent = '';
+        return;
+      }
+      el.textContent = `${t('orderNumberPrefix')} ${ensureOrderNumber()}`;
+    }
 
     function loadLang() {
       try {
@@ -571,6 +610,7 @@
       renderCategories();
       renderMenu();
       renderCartModalItems();
+      renderOrderNumberBadge();
       updateWhatsAppLink();
     }
 
@@ -602,6 +642,7 @@
       document.getElementById('ui-copy-order-btn').textContent = t('copyOrder');
       document.getElementById('ui-wa-btn').textContent = t('waBtn');
       document.getElementById('ui-clear-cart-btn').textContent = t('clearCart');
+      renderOrderNumberBadge();
     }
 
     let toastTimer = null;
@@ -802,6 +843,11 @@
       const next = (cart[id] || 0) + delta;
       if (next <= 0) delete cart[id];
       else cart[id] = next;
+      if (Object.keys(cart).length === 0) {
+        currentOrderNumber = '';
+      } else {
+        ensureOrderNumber();
+      }
       updateCartUI();
       renderMenu();
       renderCartModalItems();
@@ -822,8 +868,11 @@
     }
 
     function buildOrderText() {
+      const orderNo = ensureOrderNumber();
       const hasMainOrder = hasMainOrderInCart();
-      const lines = [t('orderHeader')];
+      const lines = [
+        `${t('orderHeader')} · № ${orderNo}`,
+      ];
       let total = 0;
       Object.entries(cart).forEach(([id, qty]) => {
         const item = menuItems.find(i => i.id === Number(id));
@@ -851,11 +900,14 @@
       document.getElementById('cart-total-sum').textContent = `${sum} ₽`;
       document.getElementById('modal-total-sum').textContent = `${sum} ₽`;
       document.getElementById('cart-bar').classList.toggle('hidden', count === 0);
+      renderOrderNumberBadge();
       updateWhatsAppLink();
     }
 
     function openCartModal() {
+      ensureOrderNumber();
       renderCartModalItems();
+      renderOrderNumberBadge();
       updateWhatsAppLink();
       const modal = document.getElementById('cart-modal');
       modal.classList.remove('hidden');
@@ -904,6 +956,7 @@
 
     function clearCart() {
       cart = {};
+      currentOrderNumber = '';
       updateCartUI();
       renderMenu();
       closeCartModal();
