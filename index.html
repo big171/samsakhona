@@ -205,29 +205,50 @@
 
       <div id="cart-items-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
 
-      <div class="p-5 border-t border-bordergold bg-cream rounded-b-3xl space-y-3">
-        <div class="flex items-center justify-between text-base font-extrabold text-ink">
+      <div class="p-5 border-t border-bordergold bg-cream rounded-b-3xl space-y-2.5">
+        <div class="flex items-center justify-between text-base font-extrabold text-ink mb-1">
           <span id="ui-cart-total-label">Итого</span>
           <span id="modal-total-sum" class="text-gold-dark">0 ₽</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button
-            type="button"
-            onclick="copyOrderText()"
-            class="px-4 py-3 rounded-xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40"
-          >
-            <span id="ui-copy-order-btn">Скопировать заказ</span>
-          </button>
+
+        <!-- Кнопка «Скопировать заказ» остаётся на месте -->
+        <button
+          type="button"
+          onclick="copyOrderText()"
+          class="w-full px-4 py-3.5 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40"
+        >
+          <span id="ui-copy-order-btn">Скопировать заказ</span>
+        </button>
+
+        <!-- Три прямоугольные кнопки: WhatsApp, MAX, Звонок -->
+        <div class="grid grid-cols-3 gap-2">
           <a
             id="whatsapp-order-link"
             href="https://wa.me/79611232828"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-4 py-3 rounded-xl bg-gold text-ink text-sm font-bold hover:bg-amber-400 transition text-center flex items-center justify-center gap-1.5"
+            class="px-2 py-3 rounded-xl bg-gold text-ink text-xs sm:text-sm font-extrabold hover:bg-amber-400 transition text-center flex items-center justify-center whitespace-nowrap"
           >
-            <span id="ui-wa-btn">В WhatsApp</span>
+            <span id="ui-wa-btn">WhatsApp</span>
+          </a>
+          <a
+            id="max-order-link"
+            href="https://max.ru/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="handleMaxClick(event)"
+            class="px-2 py-3 rounded-xl bg-surface text-ink border border-bordergold text-xs sm:text-sm font-extrabold hover:border-gold hover:bg-gold-soft transition text-center flex items-center justify-center whitespace-nowrap"
+          >
+            <span id="ui-max-btn">MAX</span>
+          </a>
+          <a
+            href="tel:+79611232828"
+            class="px-2 py-3 rounded-xl bg-surface text-ink border border-bordergold text-xs sm:text-sm font-extrabold hover:border-gold hover:bg-gold-soft transition text-center flex items-center justify-center whitespace-nowrap"
+          >
+            <span id="ui-call-btn">Звонок</span>
           </a>
         </div>
+
         <button
           type="button"
           onclick="clearCart()"
@@ -241,6 +262,7 @@
 
   <script>
     const WHATSAPP_PHONE = '79611232828';
+    const MAX_URL = 'https://max.ru/';
     const FREE_WITH_DISH_IDS = new Set([701, 702]); // Чай и кофе
     const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']); // Не активируют акцию
     const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]); // Лепёшки и кульча не активируют акцию
@@ -273,13 +295,16 @@
         orderNumberPrefix: 'Номер заказа:',
         total: 'Итого',
         copyOrder: 'Скопировать заказ',
-        waBtn: 'В WhatsApp',
+        waBtn: 'WhatsApp',
+        maxBtn: 'MAX',
+        callBtn: 'Звонок',
         clearCart: 'Очистить корзину',
         cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
         hit: 'Хит',
         freeLabel: 'Бесплатно',
         orderHeader: 'Заказ (Самсахона №1, Балабаново)',
         toastCopied: 'Текст заказа скопирован!',
+        toastCopiedForMax: 'Заказ скопирован — вставьте в MAX',
         toastCartCleared: 'Корзина очищена',
       },
       en: {
@@ -297,12 +322,15 @@
         total: 'Total',
         copyOrder: 'Copy Order',
         waBtn: 'WhatsApp',
+        maxBtn: 'MAX',
+        callBtn: 'Call',
         clearCart: 'Clear Cart',
         cartEmpty: 'Your cart is empty.',
         hit: 'Hit',
         freeLabel: 'Free',
         orderHeader: 'Order (Samsakhona №1, Balabanovo)',
         toastCopied: 'Order text copied!',
+        toastCopiedForMax: 'Order copied — paste into MAX',
         toastCartCleared: 'Cart cleared',
       },
       vi: {
@@ -320,12 +348,15 @@
         total: 'Tổng cộng',
         copyOrder: 'Sao chép đơn',
         waBtn: 'WhatsApp',
+        maxBtn: 'MAX',
+        callBtn: 'Gọi',
         clearCart: 'Xóa giỏ hàng',
         cartEmpty: 'Giỏ hàng trống.',
         hit: 'Bán chạy',
         freeLabel: 'Miễn phí',
         orderHeader: 'Đơn hàng (Samsakhona №1, Balabanovo)',
         toastCopied: 'Đã sao chép đơn hàng!',
+        toastCopiedForMax: 'Đã sao chép — dán vào MAX',
         toastCartCleared: 'Đã xóa giỏ hàng',
       },
       uz: {
@@ -343,12 +374,15 @@
         total: 'Jami',
         copyOrder: 'Nusxalash',
         waBtn: 'WhatsApp',
+        maxBtn: 'MAX',
+        callBtn: 'Qo‘ng‘iroq',
         clearCart: 'Savatni tozalash',
         cartEmpty: 'Savat bo‘sh.',
         hit: 'Xit',
         freeLabel: 'Bepul',
         orderHeader: 'Buyurtma (Samsaxona №1, Balabanovo)',
         toastCopied: 'Buyurtma matni nusxalandi!',
+        toastCopiedForMax: 'Nusxalandi — MAX ga joylang',
         toastCartCleared: 'Savat tozalandi',
       },
     };
@@ -641,6 +675,8 @@
       document.getElementById('ui-cart-total-label').textContent = t('total');
       document.getElementById('ui-copy-order-btn').textContent = t('copyOrder');
       document.getElementById('ui-wa-btn').textContent = t('waBtn');
+      document.getElementById('ui-max-btn').textContent = t('maxBtn');
+      document.getElementById('ui-call-btn').textContent = t('callBtn');
       document.getElementById('ui-clear-cart-btn').textContent = t('clearCart');
       renderOrderNumberBadge();
     }
@@ -892,6 +928,8 @@
       const link = document.getElementById('whatsapp-order-link');
       if (!link) return;
       link.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(buildOrderText())}`;
+      const maxLink = document.getElementById('max-order-link');
+      if (maxLink) maxLink.href = MAX_URL;
     }
 
     function updateCartUI() {
@@ -963,8 +1001,7 @@
       showToast(t('toastCartCleared'));
     }
 
-    function copyOrderText() {
-      const text = buildOrderText();
+    function copyTextToClipboard(text, toastMessage) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -973,9 +1010,17 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(t('toastCopied'));
+        showToast(toastMessage || t('toastCopied'));
       } catch (e) {}
       document.body.removeChild(ta);
+    }
+
+    function copyOrderText() {
+      copyTextToClipboard(buildOrderText(), t('toastCopied'));
+    }
+
+    function handleMaxClick() {
+      copyTextToClipboard(buildOrderText(), t('toastCopiedForMax'));
     }
 
     document.getElementById('cart-modal').addEventListener('click', e => {
