@@ -89,17 +89,14 @@
           />
         </div>
 
-        <div class="space-y-2 max-w-xl flex flex-col items-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-[11px] font-bold tracking-widest uppercase">
-            SAMSAKHONA №1 · HALAL FOOD
-          </div>
+        <div class="space-y-2 w-full max-w-xl flex flex-col items-center">
           <h1 id="ui-brand-title" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Самсахона №1
           </h1>
           <p id="ui-tagline" class="text-sm sm:text-base text-cream/80">
             При заказе любого блюда — чай или кофе бесплатно
           </p>
-          <div class="flex flex-col items-center gap-2 pt-2 text-xs sm:text-sm text-cream/90">
+          <div class="flex flex-col items-center gap-2.5 pt-2 w-full text-xs sm:text-sm text-cream/90">
             <span class="inline-flex items-center justify-center gap-1.5">
               <span id="ui-address">г. Балабаново, ул. 50 лет Октября, д. 7 · 06:00–20:00, без выходных</span>
             </span>
@@ -108,12 +105,14 @@
             </span>
             <a
               href="tel:+79611232828"
-              class="inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-5 py-2.5 rounded-2xl bg-gold/20 border border-gold/50 text-gold font-bold hover:bg-gold hover:text-ink transition"
+              class="w-full mt-1 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-gold/15 via-gold/30 to-gold/15 border border-gold/70 text-gold hover:from-gold hover:via-[#D9B155] hover:to-gold hover:text-ink transition shadow-lg flex items-center justify-between gap-4"
             >
-              <span class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider opacity-90">
-                <span id="ui-order-phone-label">Для заказа:</span>
+              <span id="ui-order-phone-label" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-cream/80 group-hover:text-ink">
+                Для заказа
               </span>
-              <span class="text-sm sm:text-base font-extrabold">+7 (961) 123-28-28</span>
+              <span class="text-base sm:text-xl font-extrabold tracking-[0.14em] tabular-nums whitespace-nowrap">
+                +7 (961) 123-28-28
+              </span>
             </a>
           </div>
         </div>
@@ -302,7 +301,7 @@
         tagline: 'При заказе любого блюда — чай или кофе бесплатно',
         address: 'г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных',
         deliveryNote: 'Доставка до 15 км',
-        orderPhoneLabel: 'Для заказа:',
+        orderPhoneLabel: 'Для заказа',
         searchPlaceholder: 'Найти блюдо: шашлык, плов, шурпа, соус...',
         emptyTitle: 'Ничего не найдено',
         emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
@@ -335,7 +334,7 @@
         tagline: 'Free tea or coffee with any dish order',
         address: 'Balabanovo, 50 let Oktyabrya St., 7 · 06:00–20:00 daily',
         deliveryNote: 'Delivery up to 15 km',
-        orderPhoneLabel: 'For orders:',
+        orderPhoneLabel: 'For orders',
         searchPlaceholder: 'Search dish: kebab, plov, shurpa, sauce...',
         emptyTitle: 'Nothing found',
         emptyDesc: 'Try another search query or choose a different category.',
@@ -368,7 +367,7 @@
         tagline: 'Tặng trà hoặc cà phê khi đặt món bất kỳ',
         address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00 hàng ngày',
         deliveryNote: 'Giao hàng đến 15 km',
-        orderPhoneLabel: 'Đặt món:',
+        orderPhoneLabel: 'Đặt món',
         searchPlaceholder: 'Tìm món: thịt nướng, plov, súp...',
         emptyTitle: 'Không tìm thấy món nào',
         emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
@@ -401,7 +400,7 @@
         tagline: 'Istalgan taomga choy yoki kofe bepul',
         address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00, dam olish kunisiz',
         deliveryNote: '15 km gacha yetkazib berish',
-        orderPhoneLabel: 'Buyurtma uchun:',
+        orderPhoneLabel: 'Buyurtma uchun',
         searchPlaceholder: 'Qidirish: shashlik, osh, sho‘rva...',
         emptyTitle: 'Hech narsa topilmadi',
         emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
@@ -607,8 +606,8 @@
       { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
       {
         id: 703, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
-        name: { ru: 'Газированный напиток', en: 'Soda', vi: 'Nước ngọt có gas', uz: 'Gazli ichimlik' },
-        desc: { ru: 'Выберите напиток и объём.', en: 'Choose drink and volume.', vi: 'Chọn loại nước và dung tích.', uz: 'Ichimlik va hajmini tanlang.' },
+        name: { ru: 'Выберите напиток и объём', en: 'Choose drink and volume', vi: 'Chọn đồ uống và dung tích', uz: 'Ichimlik va hajmini tanlang' },
+        desc: { ru: 'Кока-кола, Фанта, Пепси или RC-Кола.', en: 'Coca-Cola, Fanta, Pepsi, or RC Cola.', vi: 'Coca-Cola, Fanta, Pepsi hoặc RC Cola.', uz: 'Koka-kola, Fanta, Pepsi yoki RC-Kola.' },
         flavors: [
           { ru: 'Кока-кола', en: 'Coca-Cola', vi: 'Coca-Cola', uz: 'Koka-kola' },
           { ru: 'Фанта', en: 'Fanta', vi: 'Fanta', uz: 'Fanta' },
@@ -965,12 +964,12 @@
 
         const flavorsHtml = hasFlavors
           ? `
-            <div class="flex flex-wrap gap-1.5 mt-2">
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar mt-2 pb-0.5">
               ${item.flavors.map((fl, idx) => `
                 <button
                   type="button"
                   onclick="selectFlavor(${item.id}, ${idx})"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                  class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border transition whitespace-nowrap ${
                     idx === activeFlavorIdx
                       ? 'bg-ink text-gold border-gold'
                       : 'bg-cream text-ink border-bordergold hover:border-gold'
