@@ -610,10 +610,40 @@
       { id: 607, categoryId: 'addons', price: 60, badge: false, available: true, icon: '🥣', photo: '', name: { ru: 'Сузьма (80 мл)', en: 'Suzma (80 ml)', vi: 'Sữa chua đặc (80 ml)', uz: 'Suzma (80 ml)' }, desc: { ru: 'Густая сузьма.', en: 'Thick suzma.', vi: 'Suzma.', uz: 'Quyuq suzma.' } },
       { id: 608, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🫘', photo: '', name: { ru: 'Нут (нохат) (80 мл)', en: 'Chickpeas (80 ml)', vi: 'Đậu gà (80 ml)', uz: 'No‘xat (80 ml)' }, desc: { ru: 'Отварной нут.', en: 'Boiled chickpeas.', vi: 'Đậu gà.', uz: 'Qaynatilgan no‘xat.' } },
       { id: 701, categoryId: 'drinks', price: 50, badge: false, available: true, icon: '🫖', photo: '', name: { ru: 'Чай (чёрный / зелёный)', en: 'Tea (Black / Green)', vi: 'Trà (đen / xanh)', uz: 'Choy (qora / ko‘k)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
-      { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' }, },
+      { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
       {
         id: 703, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
-        name: { ru: 'Кока-кола / Фанта / Пепси / RC-Кола', en: 'Cola / Fanta / Pepsi / RC', vi: 'Nước ngọt Cola / Fanta / Pepsi / RC', uz: 'Kola / Fanta / Pepsi / RC' },
+        name: { ru: 'Кока-кола', en: 'Coca-Cola', vi: 'Coca-Cola', uz: 'Koka-kola' },
+        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
+        variants: [
+          { label: '0.33 л', price: 120 },
+          { label: '0.5 л', price: 140 },
+          { label: '1.0 л', price: 160 },
+        ],
+      },
+      {
+        id: 716, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🍊', photo: '',
+        name: { ru: 'Фанта', en: 'Fanta', vi: 'Fanta', uz: 'Fanta' },
+        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
+        variants: [
+          { label: '0.33 л', price: 120 },
+          { label: '0.5 л', price: 140 },
+          { label: '1.0 л', price: 160 },
+        ],
+      },
+      {
+        id: 717, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
+        name: { ru: 'Пепси', en: 'Pepsi', vi: 'Pepsi', uz: 'Pepsi' },
+        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
+        variants: [
+          { label: '0.33 л', price: 120 },
+          { label: '0.5 л', price: 140 },
+          { label: '1.0 л', price: 160 },
+        ],
+      },
+      {
+        id: 718, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
+        name: { ru: 'RC-Кола', en: 'RC Cola', vi: 'RC Cola', uz: 'RC-Kola' },
         desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
         variants: [
           { label: '0.33 л', price: 120 },
@@ -666,7 +696,7 @@
     let menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
     let activeCategoryId = 'all';
     let searchQuery = '';
-    let cart = {}; // ключ: `${id}` или `${id}__${variantIndex}`
+    let cart = {}; // ключ: `${id}__${variantIndex}`
     let selectedVariants = {}; // id -> variantIndex
     let cutleryQty = 0;
     let expandedItems = {};
