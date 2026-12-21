@@ -172,6 +172,9 @@
     <p class="mt-2">
       <a href="tel:+79611232828" class="inline-block text-gold font-extrabold text-sm hover:text-amber-300 transition">+7 (961) 123-28-28</a>
     </p>
+    <p id="ui-footer-disclaimer" class="mt-3 text-[11px] text-cream/65 max-w-xl mx-auto leading-relaxed">
+      Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.
+    </p>
   </footer>
 
   <!-- ПЛАВАЮЩАЯ ПАНЕЛЬ КОРЗИНЫ -->
@@ -304,6 +307,7 @@
         toastCopied: 'Текст заказа скопирован!',
         toastCopiedForMax: 'Заказ скопирован — вставьте в MAX',
         toastCartCleared: 'Корзина очищена',
+        footerDisclaimer: 'Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.',
       },
       en: {
         brand: 'Samsakhona №1',
@@ -330,6 +334,7 @@
         toastCopied: 'Order text copied!',
         toastCopiedForMax: 'Order copied — paste into MAX',
         toastCartCleared: 'Cart cleared',
+        footerDisclaimer: 'All prices are in rubles (₽). Plating, portion appearance, and packaging may differ slightly from photos.',
       },
       vi: {
         brand: 'Samsakhona №1',
@@ -356,6 +361,7 @@
         toastCopied: 'Đã sao chép đơn hàng!',
         toastCopiedForMax: 'Đã sao chép — dán vào MAX',
         toastCartCleared: 'Đã xóa giỏ hàng',
+        footerDisclaimer: 'Tất cả giá tính bằng rúp (₽). Trình bày món ăn, khẩu phần và bao bì có thể hơi khác so với ảnh.',
       },
       uz: {
         brand: 'Samsaxona №1',
@@ -382,6 +388,7 @@
         toastCopied: 'Buyurtma matni nusxalandi!',
         toastCopiedForMax: 'Nusxalandi — MAX ga joylang',
         toastCartCleared: 'Savat tozalandi',
+        footerDisclaimer: 'Barcha narxlar rublda (₽) ko‘rsatilgan. Taom ko‘rinishi, tortilishi va qadoqlanishi rasmdan biroz farq qilishi mumkin.',
       },
     };
 
@@ -668,6 +675,7 @@
       document.getElementById('ui-empty-desc').textContent = t('emptyDesc');
       document.getElementById('ui-show-all-btn').textContent = t('showAll');
       document.getElementById('ui-footer-address').textContent = t('address');
+      document.getElementById('ui-footer-disclaimer').textContent = t('footerDisclaimer');
       document.getElementById('ui-cart-bar-label').textContent = t('cartTitle');
       document.getElementById('ui-cart-modal-title').textContent = t('cartTitle');
       document.getElementById('ui-cart-total-label').textContent = t('total');
