@@ -43,6 +43,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    .media-protected {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -78,15 +85,18 @@
       <div class="flex flex-col items-center text-center">
         <div
           aria-label="Логотип Самсахона №1"
-          class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white border-2 border-gold shadow-xl flex items-center justify-center p-2 relative overflow-hidden select-none mb-4"
+          oncontextmenu="return false;"
+          class="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white border-2 border-gold shadow-xl flex items-center justify-center p-2 relative overflow-hidden select-none media-protected mb-4"
         >
           <img
             id="brand-logo-img"
             src="logo.PNG?v=23"
             alt="Логотип Самсахона №1"
-            class="w-full h-full object-contain"
+            draggable="false"
+            class="w-full h-full object-contain pointer-events-none select-none media-protected"
             onerror="this.style.display='none';"
           />
+          <div class="absolute inset-0" aria-hidden="true"></div>
         </div>
 
         <div class="space-y-2 w-full max-w-xl flex flex-col items-center">
@@ -947,14 +957,18 @@
         const mediaSrc = activeVar.photo || item.photo;
         const mediaHtml = mediaSrc
           ? `
-            <img
-              src="${mediaSrc}"
-              alt="${name}"
-              loading="lazy"
-              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-              class="w-full h-full object-cover"
-            />
-            <div class="hidden w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>
+            <div class="w-full h-full relative select-none media-protected" oncontextmenu="return false;">
+              <img
+                src="${mediaSrc}"
+                alt="${name}"
+                loading="lazy"
+                draggable="false"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                class="w-full h-full object-cover pointer-events-none select-none media-protected"
+              />
+              <div class="hidden w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>
+              <div class="absolute inset-0" aria-hidden="true"></div>
+            </div>
           `
           : `<div class="flex w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>`;
 
@@ -1008,7 +1022,7 @@
               ${mediaHtml}
               ${
                 item.badge
-                  ? `<span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/90 text-gold border border-gold/60">${t('hit')}</span>`
+                  ? `<span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/90 text-gold border border-gold/60 z-10 pointer-events-none">${t('hit')}</span>`
                   : ''
               }
             </div>
