@@ -533,11 +533,11 @@
       },
       {
         id: 304, categoryId: 'mains', price: 400, badge: true, available: true, icon: '🥟',
-        photo: './photos/manty.PNG',
+        photo: './photos/manty.JPEG',
         name: { ru: 'Манты', en: 'Manti', vi: 'Manti', uz: 'Manti' },
         desc: { ru: 'Традиционные узбекские манты с рублёной телятиной, луком и ароматными специями.', en: 'Traditional Uzbek manti with minced veal and onions.', vi: 'Manti Uzbekistan nhân thịt bê và hành.', uz: 'Qiyma buzoq go‘shti va piyozli o‘zbek mantisi.' },
         variants: [
-          { label: '5 шт. (порция)', price: 400, photo: './photos/manty.PNG' },
+          { label: '5 шт. (порция)', price: 400, photo: './photos/manty.JPEG' },
           { label: '1 шт.', price: 100, photo: './photos/manty_1.JPEG' },
         ],
       },
@@ -665,9 +665,9 @@
     let menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
     let activeCategoryId = 'all';
     let searchQuery = '';
-    let cart = {}; // ключ: `${id}__${variantIndex}__${flavorIndex}`
-    let selectedVariants = {}; // id -> variantIndex
-    let selectedFlavors = {}; // id -> flavorIndex
+    let cart = {};
+    let selectedVariants = {};
+    let selectedFlavors = {};
     let cutleryQty = 0;
     let expandedItems = {};
     let currentOrderNumber = '';
