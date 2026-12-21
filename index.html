@@ -212,7 +212,8 @@
         <!-- ПРИБОРЫ / СЕРВИРОВКА -->
         <div class="bg-surface border border-bordergold rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <div id="ui-cutlery-title" class="text-xs sm:text-sm font-bold text-ink">Приборы (ложка, вилка, салфетки, зубочистка)</div>
+            <div id="ui-cutlery-title" class="text-xs sm:text-sm font-bold text-ink">Приборы и сервировка</div>
+            <div id="ui-cutlery-sub" class="text-[11px] text-muted/85 truncate">ложка, вилка, салфетки, зубочистка</div>
             <div id="ui-cutlery-status" class="text-[11px] text-muted mt-0.5">Не нужны · 0 ₽</div>
           </div>
           <div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40 shrink-0">
@@ -241,7 +242,7 @@
             href="https://wa.me/79611232828"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-2 py-3 rounded-xl bg-gold text-ink text-xs sm:text-sm font-extrabold hover:bg-amber-400 transition text-center flex items-center justify-center whitespace-nowrap"
+            class="px-2 py-3 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1ebe5d] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
           >
             <span id="ui-wa-btn">WhatsApp</span>
           </a>
@@ -251,13 +252,13 @@
             target="_blank"
             rel="noopener noreferrer"
             onclick="handleMaxClick(event)"
-            class="px-2 py-3 rounded-xl bg-surface text-ink border border-bordergold text-xs sm:text-sm font-extrabold hover:border-gold hover:bg-gold-soft transition text-center flex items-center justify-center whitespace-nowrap"
+            class="px-2 py-3 rounded-xl bg-[#2563EB] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1D4ED8] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
           >
             <span id="ui-max-btn">MAX</span>
           </a>
           <a
             href="tel:+79611232828"
-            class="px-2 py-3 rounded-xl bg-surface text-ink border border-bordergold text-xs sm:text-sm font-extrabold hover:border-gold hover:bg-gold-soft transition text-center flex items-center justify-center whitespace-nowrap"
+            class="px-2 py-3 rounded-xl bg-gold text-ink text-xs sm:text-sm font-extrabold hover:bg-amber-400 transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
           >
             <span id="ui-call-btn">Звонок</span>
           </a>
@@ -289,7 +290,7 @@
       202: 3, // Шурпа из баранины
       204: 4, // Лагман уйгурский
       301: 5, // Казан-кебаб из говядины
-      304: 6, // Манты (5 шт.)
+      304: 6, // Манты
       102: 7, // Сырный люля-кебаб
       105: 8, // Шашлык из говядины
       107: 9, // Шашлык из баранины
@@ -308,11 +309,12 @@
         showAll: 'Показать всё меню',
         cartTitle: 'Ваш заказ',
         orderNumberPrefix: 'Номер заказа:',
-        cutleryTitle: 'Приборы (ложка, вилка, салфетки, зубочистка)',
+        cutleryTitle: 'Приборы и сервировка',
+        cutlerySub: 'ложка, вилка, салфетки, зубочистка',
         cutleryNone: 'Не нужны · 0 ₽',
         cutleryPersons: (n) => `На ${n} чел. · бесплатно`,
-        cutleryOrderNone: 'Приборы: не нужны',
-        cutleryOrderPersons: (n) => `Приборы (ложка, вилка, салфетки, зубочистка): ${n} чел.`,
+        cutleryOrderNone: 'Приборы и сервировка: не нужны',
+        cutleryOrderPersons: (n) => `Приборы и сервировка (ложка, вилка, салфетки, зубочистка): ${n} чел.`,
         total: 'Итого',
         copyOrder: 'Скопировать заказ',
         waBtn: 'WhatsApp',
@@ -340,11 +342,12 @@
         showAll: 'Show full menu',
         cartTitle: 'Your Order',
         orderNumberPrefix: 'Order #:',
-        cutleryTitle: 'Cutlery (spoon, fork, napkins, toothpick)',
+        cutleryTitle: 'Cutlery set',
+        cutlerySub: 'spoon, fork, napkins, toothpick',
         cutleryNone: 'Not needed · 0 ₽',
         cutleryPersons: (n) => `For ${n} · free`,
-        cutleryOrderNone: 'Cutlery: not needed',
-        cutleryOrderPersons: (n) => `Cutlery (spoon, fork, napkins, toothpick): ${n}`,
+        cutleryOrderNone: 'Cutlery set: not needed',
+        cutleryOrderPersons: (n) => `Cutlery set (spoon, fork, napkins, toothpick): ${n}`,
         total: 'Total',
         copyOrder: 'Copy Order',
         waBtn: 'WhatsApp',
@@ -372,11 +375,12 @@
         showAll: 'Xem toàn bộ menu',
         cartTitle: 'Đơn của bạn',
         orderNumberPrefix: 'Mã đơn:',
-        cutleryTitle: 'Dụng cụ ăn (thìa, nĩa, khăn giấy, tăm)',
+        cutleryTitle: 'Bộ dụng cụ ăn',
+        cutlerySub: 'thìa, nĩa, khăn giấy, tăm',
         cutleryNone: 'Không cần · 0 ₽',
         cutleryPersons: (n) => `Cho ${n} người · miễn phí`,
-        cutleryOrderNone: 'Dụng cụ ăn: không cần',
-        cutleryOrderPersons: (n) => `Dụng cụ ăn (thìa, nĩa, khăn giấy, tăm): ${n} người`,
+        cutleryOrderNone: 'Bộ dụng cụ ăn: không cần',
+        cutleryOrderPersons: (n) => `Bộ dụng cụ ăn (thìa, nĩa, khăn giấy, tăm): ${n} người`,
         total: 'Tổng cộng',
         copyOrder: 'Sao chép đơn',
         waBtn: 'WhatsApp',
@@ -404,11 +408,12 @@
         showAll: 'Butun menyuni ko‘rsatish',
         cartTitle: 'Buyurtmangiz',
         orderNumberPrefix: 'Buyurtma №:',
-        cutleryTitle: 'Anjomlar (qoshiq, sanchqi, salfetka, tish kovlagich)',
+        cutleryTitle: 'Anjomlar to‘plami',
+        cutlerySub: 'qoshiq, sanchqi, salfetka, tish kovlagich',
         cutleryNone: 'Kerak emas · 0 ₽',
         cutleryPersons: (n) => `${n} kishi uchun · bepul`,
-        cutleryOrderNone: 'Anjomlar: kerak emas',
-        cutleryOrderPersons: (n) => `Anjomlar (qoshiq, sanchqi, salfetka, tish kovlagich): ${n} kishi`,
+        cutleryOrderNone: 'Anjomlar to‘plami: kerak emas',
+        cutleryOrderPersons: (n) => `Anjomlar to‘plami (qoshiq, sanchqi, salfetka, tish kovlagich): ${n} kishi`,
         total: 'Jami',
         copyOrder: 'Nusxalash',
         waBtn: 'WhatsApp',
@@ -520,26 +525,22 @@
       {
         id: 302, categoryId: 'mains', price: 500, badge: false, available: true, icon: '🥟',
         photo: './photos/khinkali.JPEG',
-        name: { ru: 'Хинкали (4 шт.)', en: 'Khinkali (4 pcs)', vi: 'Khinkali (4 cái)', uz: 'Xinkali (4 dona)' },
+        name: { ru: 'Хинкали', en: 'Khinkali', vi: 'Khinkali', uz: 'Xinkali' },
         desc: { ru: 'Сочные традиционные хинкали с ароматным бульоном внутри, рубленым мясом, зеленью и специями.', en: 'Juicy khinkali with broth, minced meat, and herbs.', vi: 'Khinkali nhân thịt băm và nước dùng.', uz: 'Ichida bulyoni bor an’anaviy xinkali.' },
-      },
-      {
-        id: 303, categoryId: 'mains', price: 150, badge: false, available: true, icon: '🥟',
-        photo: './photos/khinkali_1.JPEG',
-        name: { ru: 'Хинкали (1 шт.)', en: 'Khinkali (1 pc)', vi: 'Khinkali (1 cái)', uz: 'Xinkali (1 dona)' },
-        desc: { ru: 'Одна порционная штука сочных хинкали.', en: 'Single piece of juicy khinkali.', vi: '1 cái khinkali.', uz: '1 dona xinkali.' },
+        variants: [
+          { label: '4 шт. (порция)', price: 500, photo: './photos/khinkali.JPEG' },
+          { label: '1 шт.', price: 150, photo: './photos/khinkali_1.JPEG' },
+        ],
       },
       {
         id: 304, categoryId: 'mains', price: 400, badge: true, available: true, icon: '🥟',
         photo: './photos/manty.PNG',
-        name: { ru: 'Манты (5 шт.)', en: 'Manti (5 pcs)', vi: 'Manti (5 cái)', uz: 'Manti (5 dona)' },
+        name: { ru: 'Манты', en: 'Manti', vi: 'Manti', uz: 'Manti' },
         desc: { ru: 'Традиционные узбекские манты с рублёной телятиной, луком и ароматными специями.', en: 'Traditional Uzbek manti with minced veal and onions.', vi: 'Manti Uzbekistan nhân thịt bê và hành.', uz: 'Qiyma buzoq go‘shti va piyozli o‘zbek mantisi.' },
-      },
-      {
-        id: 305, categoryId: 'mains', price: 100, badge: false, available: true, icon: '🥟',
-        photo: './photos/manty_1.JPEG',
-        name: { ru: 'Манты (1 шт.)', en: 'Manti (1 pc)', vi: 'Manti (1 cái)', uz: 'Manti (1 dona)' },
-        desc: { ru: 'Одна штука традиционных узбекских мант.', en: 'Single piece of Uzbek manti.', vi: '1 cái manti.', uz: '1 dona manti.' },
+        variants: [
+          { label: '5 шт. (порция)', price: 400, photo: './photos/manty.PNG' },
+          { label: '1 шт.', price: 100, photo: './photos/manty_1.JPEG' },
+        ],
       },
       {
         id: 306, categoryId: 'mains', price: 350, badge: true, available: true, icon: '🍛',
@@ -580,20 +581,13 @@
       {
         id: 502, categoryId: 'bread', price: 60, badge: false, available: true, icon: '🫓',
         photo: './photos/lepeshka.JPEG',
-        name: { ru: 'Лепёшка (1 шт.)', en: 'Flatbread (1 pc)', vi: 'Bánh mì dẹt (1 cái)', uz: 'Non (1 dona)' },
-        desc: { ru: 'Целая горячая лепёшка из тандыра.', en: 'Whole hot tandoor flatbread.', vi: '1 ổ bánh mì dẹt nóng.', uz: 'Butun issiq tandir non.' },
-      },
-      {
-        id: 503, categoryId: 'bread', price: 30, badge: false, available: true, icon: '🫓',
-        photo: './photos/lepeshka.JPEG',
-        name: { ru: 'Лепёшка (1/2)', en: 'Flatbread (1/2)', vi: 'Bánh mì dẹt (1/2)', uz: 'Non (1/2)' },
-        desc: { ru: 'Половина лепёшки.', en: 'Half flatbread.', vi: 'Nửa ổ bánh mì.', uz: 'Yarimta non.' },
-      },
-      {
-        id: 504, categoryId: 'bread', price: 20, badge: false, available: true, icon: '🫓',
-        photo: './photos/lepeshka.JPEG',
-        name: { ru: 'Лепёшка (1/4)', en: 'Flatbread (1/4)', vi: 'Bánh mì dẹt (1/4)', uz: 'Non (1/4)' },
-        desc: { ru: 'Четверть лепёшки.', en: 'Quarter flatbread.', vi: '1/4 ổ bánh mì.', uz: 'Chorak non.' },
+        name: { ru: 'Лепёшка', en: 'Flatbread', vi: 'Bánh mì dẹt', uz: 'Non' },
+        desc: { ru: 'Горячая лепёшка из тандыра.', en: 'Hot tandoor flatbread.', vi: 'Bánh mì dẹt nóng từ lò tandoor.', uz: 'Issiq tandir non.' },
+        variants: [
+          { label: '1 шт.', price: 60 },
+          { label: '1/2', price: 30 },
+          { label: '1/4', price: 20 },
+        ],
       },
       {
         id: 505, categoryId: 'bread', price: 30, badge: false, available: true, icon: '🥖',
@@ -613,38 +607,14 @@
       { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
       {
         id: 703, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
-        name: { ru: 'Кока-кола', en: 'Coca-Cola', vi: 'Coca-Cola', uz: 'Koka-kola' },
-        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
-        variants: [
-          { label: '0.33 л', price: 120 },
-          { label: '0.5 л', price: 140 },
-          { label: '1.0 л', price: 160 },
+        name: { ru: 'Газированный напиток', en: 'Soda', vi: 'Nước ngọt có gas', uz: 'Gazli ichimlik' },
+        desc: { ru: 'Выберите напиток и объём.', en: 'Choose drink and volume.', vi: 'Chọn loại nước và dung tích.', uz: 'Ichimlik va hajmini tanlang.' },
+        flavors: [
+          { ru: 'Кока-кола', en: 'Coca-Cola', vi: 'Coca-Cola', uz: 'Koka-kola' },
+          { ru: 'Фанта', en: 'Fanta', vi: 'Fanta', uz: 'Fanta' },
+          { ru: 'Пепси', en: 'Pepsi', vi: 'Pepsi', uz: 'Pepsi' },
+          { ru: 'RC-Кола', en: 'RC Cola', vi: 'RC Cola', uz: 'RC-Kola' },
         ],
-      },
-      {
-        id: 716, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🍊', photo: '',
-        name: { ru: 'Фанта', en: 'Fanta', vi: 'Fanta', uz: 'Fanta' },
-        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
-        variants: [
-          { label: '0.33 л', price: 120 },
-          { label: '0.5 л', price: 140 },
-          { label: '1.0 л', price: 160 },
-        ],
-      },
-      {
-        id: 717, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
-        name: { ru: 'Пепси', en: 'Pepsi', vi: 'Pepsi', uz: 'Pepsi' },
-        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
-        variants: [
-          { label: '0.33 л', price: 120 },
-          { label: '0.5 л', price: 140 },
-          { label: '1.0 л', price: 160 },
-        ],
-      },
-      {
-        id: 718, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
-        name: { ru: 'RC-Кола', en: 'RC Cola', vi: 'RC Cola', uz: 'RC-Kola' },
-        desc: { ru: 'Холодный газированный напиток.', en: 'Cold carbonated drink.', vi: 'Nước ngọt có gas lạnh.', uz: 'Sovuq gazli ichimlik.' },
         variants: [
           { label: '0.33 л', price: 120 },
           { label: '0.5 л', price: 140 },
@@ -696,21 +666,24 @@
     let menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
     let activeCategoryId = 'all';
     let searchQuery = '';
-    let cart = {}; // ключ: `${id}__${variantIndex}`
+    let cart = {}; // ключ: `${id}__${variantIndex}__${flavorIndex}`
     let selectedVariants = {}; // id -> variantIndex
+    let selectedFlavors = {}; // id -> flavorIndex
     let cutleryQty = 0;
     let expandedItems = {};
     let currentOrderNumber = '';
 
     function parseCartKey(key) {
-      const [idStr, vStr] = String(key).split('__');
-      const id = Number(idStr);
-      const variantIndex = vStr !== undefined ? Number(vStr) : 0;
-      return { id, variantIndex };
+      const [idStr, vStr, fStr] = String(key).split('__');
+      return {
+        id: Number(idStr),
+        variantIndex: vStr !== undefined ? Number(vStr) : 0,
+        flavorIndex: fStr !== undefined ? Number(fStr) : 0,
+      };
     }
 
-    function makeCartKey(id, variantIndex = 0) {
-      return `${id}__${variantIndex}`;
+    function makeCartKey(id, variantIndex = 0, flavorIndex = 0) {
+      return `${id}__${variantIndex}__${flavorIndex}`;
     }
 
     function getItemVariant(item, variantIndex = 0) {
@@ -719,6 +692,15 @@
         return { index: safeIdx, variant: item.variants[safeIdx] };
       }
       return { index: 0, variant: { label: '', price: item.price } };
+    }
+
+    function getItemFlavorLabel(item, flavorIndex = 0) {
+      if (Array.isArray(item.flavors) && item.flavors.length > 0) {
+        const safeIdx = Math.max(0, Math.min(item.flavors.length - 1, flavorIndex));
+        const fl = item.flavors[safeIdx];
+        return fl[currentLang] || fl.ru;
+      }
+      return '';
     }
 
     function generateOrderNumber() {
@@ -779,6 +761,7 @@
 
     function renderCutleryUI() {
       document.getElementById('ui-cutlery-title').textContent = t('cutleryTitle');
+      document.getElementById('ui-cutlery-sub').textContent = t('cutlerySub');
       document.getElementById('cutlery-qty-value').textContent = cutleryQty;
       document.getElementById('ui-cutlery-status').textContent = cutleryQty > 0
         ? t('cutleryPersons')(cutleryQty)
@@ -891,6 +874,11 @@
       renderMenu();
     }
 
+    function selectFlavor(id, flavorIndex) {
+      selectedFlavors[id] = flavorIndex;
+      renderMenu();
+    }
+
     function hasMainOrderInCart() {
       return Object.entries(cart).some(([key, qty]) => {
         if (qty <= 0) return false;
@@ -923,7 +911,10 @@
             item.categoryId === activeCategoryId;
           const nameAll = Object.values(item.name).join(' ').toLowerCase();
           const descAll = Object.values(item.desc).join(' ').toLowerCase();
-          const matchSearch = !searchQuery || nameAll.includes(searchQuery) || descAll.includes(searchQuery);
+          const flavorsAll = Array.isArray(item.flavors)
+            ? item.flavors.map(f => Object.values(f).join(' ')).join(' ').toLowerCase()
+            : '';
+          const matchSearch = !searchQuery || nameAll.includes(searchQuery) || descAll.includes(searchQuery) || flavorsAll.includes(searchQuery);
           return matchCat && matchSearch;
         })
         .sort((a, b) => {
@@ -941,10 +932,12 @@
 
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map(item => {
+        const hasFlavors = Array.isArray(item.flavors) && item.flavors.length > 0;
+        const activeFlavorIdx = hasFlavors ? (selectedFlavors[item.id] ?? 0) : 0;
         const hasVariants = Array.isArray(item.variants) && item.variants.length > 0;
         const activeVarIdx = hasVariants ? (selectedVariants[item.id] ?? 0) : 0;
         const { variant: activeVar } = getItemVariant(item, activeVarIdx);
-        const cartKey = makeCartKey(item.id, activeVarIdx);
+        const cartKey = makeCartKey(item.id, activeVarIdx, activeFlavorIdx);
         const qty = cart[cartKey] || 0;
         const isExpanded = !!expandedItems[item.id];
         const name = item.name[currentLang] || item.name.ru;
@@ -952,10 +945,11 @@
         const catName = getCategoryLabel(item.categoryId);
         const isFreeDrink = FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder;
 
-        const mediaHtml = item.photo
+        const mediaSrc = activeVar.photo || item.photo;
+        const mediaHtml = mediaSrc
           ? `
             <img
-              src="${item.photo}"
+              src="${mediaSrc}"
               alt="${name}"
               loading="lazy"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
@@ -969,9 +963,29 @@
           ? `<span class="text-sm font-extrabold text-gold-dark whitespace-nowrap">${t('freeLabel')} <span class="line-through text-muted text-xs font-normal">${activeVar.price} ₽</span></span>`
           : `<span class="text-base font-extrabold text-ink whitespace-nowrap">${activeVar.price} ₽</span>`;
 
-        const variantsHtml = hasVariants
+        const flavorsHtml = hasFlavors
           ? `
             <div class="flex flex-wrap gap-1.5 mt-2">
+              ${item.flavors.map((fl, idx) => `
+                <button
+                  type="button"
+                  onclick="selectFlavor(${item.id}, ${idx})"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                    idx === activeFlavorIdx
+                      ? 'bg-ink text-gold border-gold'
+                      : 'bg-cream text-ink border-bordergold hover:border-gold'
+                  }"
+                >
+                  ${fl[currentLang] || fl.ru}
+                </button>
+              `).join('')}
+            </div>
+          `
+          : '';
+
+        const variantsHtml = hasVariants
+          ? `
+            <div class="flex flex-wrap gap-1.5 mt-1.5">
               ${item.variants.map((vr, idx) => `
                 <button
                   type="button"
@@ -1014,6 +1028,7 @@
                 >
                   ${desc}
                 </p>
+                ${flavorsHtml}
                 ${variantsHtml}
               </div>
 
@@ -1047,7 +1062,7 @@
     }
 
     function changeCartQty(key, delta) {
-      const normalizedKey = String(key).includes('__') ? String(key) : makeCartKey(key, 0);
+      const normalizedKey = String(key).includes('__') ? String(key) : makeCartKey(key, 0, 0);
       const next = (cart[normalizedKey] || 0) + delta;
       if (next <= 0) delete cart[normalizedKey];
       else cart[normalizedKey] = next;
@@ -1064,15 +1079,30 @@
     }
 
     function changeCartItemVariant(oldKey, newVariantIndex) {
-      const { id, variantIndex: oldIdx } = parseCartKey(oldKey);
+      const { id, variantIndex: oldIdx, flavorIndex } = parseCartKey(oldKey);
       const newIdx = Number(newVariantIndex);
       if (oldIdx === newIdx) return;
       const qty = cart[oldKey] || 0;
       if (qty <= 0) return;
       delete cart[oldKey];
-      const newKey = makeCartKey(id, newIdx);
+      const newKey = makeCartKey(id, newIdx, flavorIndex);
       cart[newKey] = (cart[newKey] || 0) + qty;
       selectedVariants[id] = newIdx;
+      updateCartUI();
+      renderMenu();
+      renderCartModalItems();
+    }
+
+    function changeCartItemFlavor(oldKey, newFlavorIndex) {
+      const { id, variantIndex, flavorIndex: oldFlavorIdx } = parseCartKey(oldKey);
+      const newFlavorIdx = Number(newFlavorIndex);
+      if (oldFlavorIdx === newFlavorIdx) return;
+      const qty = cart[oldKey] || 0;
+      if (qty <= 0) return;
+      delete cart[oldKey];
+      const newKey = makeCartKey(id, variantIndex, newFlavorIdx);
+      cart[newKey] = (cart[newKey] || 0) + qty;
+      selectedFlavors[id] = newFlavorIdx;
       updateCartUI();
       renderMenu();
       renderCartModalItems();
@@ -1101,15 +1131,16 @@
       ];
       let total = 0;
       Object.entries(cart).forEach(([key, qty]) => {
-        const { id, variantIndex } = parseCartKey(key);
+        const { id, variantIndex, flavorIndex } = parseCartKey(key);
         const item = menuItems.find(i => i.id === id);
         if (item) {
           const { variant } = getItemVariant(item, variantIndex);
+          const flavorLabel = getItemFlavorLabel(item, flavorIndex);
           const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
           const lineSum = unitPrice * qty;
           total += lineSum;
           const pricePart = unitPrice === 0 ? t('freeLabel') : `${lineSum} ₽`;
-          const baseName = item.name[currentLang] || item.name.ru;
+          const baseName = flavorLabel || (item.name[currentLang] || item.name.ru);
           const labelPart = variant.label ? ` (${variant.label})` : '';
           lines.push(`• ${baseName}${labelPart} × ${qty} — ${pricePart}`);
         }
@@ -1165,15 +1196,30 @@
       }
 
       list.innerHTML = entries.map(([key, qty]) => {
-        const { id, variantIndex } = parseCartKey(key);
+        const { id, variantIndex, flavorIndex } = parseCartKey(key);
         const item = menuItems.find(i => i.id === id);
         if (!item) return '';
         const { variant } = getItemVariant(item, variantIndex);
-        const name = item.name[currentLang] || item.name.ru;
+        const flavorLabel = getItemFlavorLabel(item, flavorIndex);
+        const name = flavorLabel || (item.name[currentLang] || item.name.ru);
         const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
         const lineText = unitPrice === 0
           ? `${t('freeLabel')} (${variant.price} ₽ × ${qty})`
           : `${unitPrice} ₽ × ${qty} = ${unitPrice * qty} ₽`;
+
+        const hasFlavors = Array.isArray(item.flavors) && item.flavors.length > 1;
+        const flavorSelectHtml = hasFlavors
+          ? `
+            <select
+              onchange="changeCartItemFlavor('${key}', this.value)"
+              class="mt-1 mr-1.5 px-2 py-0.5 rounded-lg bg-cream border border-bordergold text-[11px] font-bold text-ink"
+            >
+              ${item.flavors.map((fl, idx) => `
+                <option value="${idx}" ${idx === flavorIndex ? 'selected' : ''}>${fl[currentLang] || fl.ru}</option>
+              `).join('')}
+            </select>
+          `
+          : '';
 
         const hasVariants = Array.isArray(item.variants) && item.variants.length > 1;
         const variantSelectHtml = hasVariants
@@ -1194,7 +1240,7 @@
             <div class="min-w-0">
               <div class="text-sm font-bold text-ink truncate">${name}</div>
               <div class="text-xs text-muted">${lineText}</div>
-              ${variantSelectHtml}
+              <div class="flex flex-wrap items-center">${flavorSelectHtml}${variantSelectHtml}</div>
             </div>
             <div class="inline-flex items-center gap-1.5 bg-cream rounded-xl p-1 border border-bordergold shrink-0">
               <button type="button" onclick="changeCartQty('${key}', -1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:border-gold transition">−</button>
