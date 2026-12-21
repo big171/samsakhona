@@ -1127,7 +1127,7 @@
       const orderNo = ensureOrderNumber();
       const hasMainOrder = hasMainOrderInCart();
       const lines = [
-        `${t('orderHeader')} · № ${orderNo}`,
+        `Заказ (Самсахона №1, Балабаново) · № ${orderNo}`,
       ];
       let total = 0;
       Object.entries(cart).forEach(([key, qty]) => {
@@ -1135,18 +1135,38 @@
         const item = menuItems.find(i => i.id === id);
         if (item) {
           const { variant } = getItemVariant(item, variantIndex);
-          const flavorLabel = getItemFlavorLabel(item, flavorIndex);
           const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
           const lineSum = unitPrice * qty;
           total += lineSum;
-          const pricePart = unitPrice === 0 ? t('freeLabel') : `${lineSum} ₽`;
-          const baseName = flavorLabel || (item.name[currentLang] || item.name.ru);
+          const pricePart = unitPrice === 0 ? 'Бесплатно' : `${lineSum} ₽`;
+
+          const ruName = item.name.ru;
+          const langName = item.name[currentLang] || ruName;
+          const namePart = currentLang !== 'ru' && langName !== ruName
+            ? `${ruName} (${langName})`
+            : ruName;
+
+          let flavorPart = '';
+          if (Array.isArray(item.flavors) && item.flavors.length > 0) {
+            const safeIdx = Math.max(0, Math.min(item.flavors.length - 1, flavorIndex));
+            const fl = item.flavors[safeIdx];
+            const ruFlavor = fl.ru;
+            const langFlavor = fl[currentLang] || ruFlavor;
+            flavorPart = currentLang !== 'ru' && langFlavor !== ruFlavor
+              ? ` — ${ruFlavor} (${langFlavor})`
+              : ` — ${ruFlavor}`;
+          }
+
           const labelPart = variant.label ? ` (${variant.label})` : '';
-          lines.push(`• ${baseName}${labelPart} × ${qty} — ${pricePart}`);
+          lines.push(`• ${namePart}${flavorPart}${labelPart} × ${qty} — ${pricePart}`);
         }
       });
-      lines.push(cutleryQty > 0 ? t('cutleryOrderPersons')(cutleryQty) : t('cutleryOrderNone'));
-      lines.push(`${t('total')}: ${total} ₽`);
+      lines.push(
+        cutleryQty > 0
+          ? `Приборы и сервировка (ложка, вилка, салфетки, зубочистка): ${cutleryQty} чел.`
+          : 'Приборы и сервировка: не нужны'
+      );
+      lines.push(`Итого: ${total} ₽`);
       return lines.join('\n');
     }
 
