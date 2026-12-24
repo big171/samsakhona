@@ -38,8 +38,8 @@
 
   <style>
     :root {
-      --top-bar-h: 72px;
-      --sticky-nav-top: 72px;
+      --top-bar-h: 64px;
+      --sticky-nav-top: 64px;
     }
 
     body {
@@ -59,7 +59,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Фиксированная панель: RU | EN | ЛОГО (PNG без фона) | VI | UZ */
+    /* Фиксированная панель: RU | EN | ЛОГО (PNG) | VI | UZ */
     .top-bar {
       position: fixed;
       top: 0;
@@ -142,19 +142,19 @@
       align-items: center;
       justify-content: center;
       width: 52px;
-      height: 44px;
+      height: 40px;
       padding: 0 2px;
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       border-radius: 0;
       flex-shrink: 0;
     }
 
     .header-logo-img {
-      max-height: 44px;
-      width: auto;
+      max-height: 40px;
       max-width: 52px;
+      width: auto;
       object-fit: contain;
       background: transparent;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
@@ -163,16 +163,13 @@
     /* Сворачиваемый инфо-блок заведения при прокрутке */
     .cafe-info-wrap {
       overflow: hidden;
-      max-height: 420px;
-      opacity: 1;
-      transform: translateY(0);
-      transition: max-height 0.32s ease, opacity 0.25s ease, transform 0.28s ease, padding 0.28s ease;
+      transition: height 0.28s ease, opacity 0.22s ease;
+      will-change: height, opacity;
     }
 
     .site-header.is-compact .cafe-info-wrap {
-      max-height: 0;
+      height: 0 !important;
       opacity: 0;
-      transform: translateY(-14px);
       pointer-events: none;
     }
 
@@ -198,7 +195,7 @@
     </div>
   </div>
 
-  <!-- ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ (ЯЗЫКИ + ЛОГОТИП PNG БЕЗ ФОНА) -->
+  <!-- ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ (ЯЗЫКИ + ЛОГОТИП PNG) -->
   <div id="top-bar" class="top-bar">
     <div class="max-w-5xl mx-auto px-3 py-2 sm:px-6 flex justify-center">
       <div class="lang-strip" role="group" aria-label="Language switcher">
@@ -261,7 +258,7 @@
     </div>
   </div>
 
-  <!-- ШАПКА ЗАВЕДЕНИЯ (ИНФО-БЛОК ПОДНЯТ НА МЕСТО ЛОГОТИПА) -->
+  <!-- ШАПКА ЗАВЕДЕНИЯ -->
   <header id="site-header" class="site-header bg-ink text-cream border-b-2 border-gold relative overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-gold/5 pointer-events-none"></div>
 
@@ -402,7 +399,6 @@
       <div class="overflow-y-auto flex-1">
         <div id="cart-items-list" class="p-5 space-y-3"></div>
 
-        <!-- ПРИБОРЫ И ДАННЫЕ ДЛЯ СБИС ПРЕСТО -->
         <div class="px-5 pb-5 space-y-3">
           <div class="bg-cream/60 border border-bordergold rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -417,44 +413,20 @@
             </div>
           </div>
 
-          <!-- ФОРМА ОФОРМЛЕНИЯ В СБИС -->
           <div class="bg-cream/60 border border-bordergold rounded-2xl p-3.5 space-y-2.5">
             <div id="delivery-hours-banner" class="hidden text-xs font-bold rounded-xl px-3 py-2 bg-amber-100 text-amber-950 border border-amber-300"></div>
             <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
-              <button
-                type="button"
-                id="delivery-mode-btn"
-                onclick="setDeliveryMode(false)"
-                class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold"
-              >
+              <button type="button" id="delivery-mode-btn" onclick="setDeliveryMode(false)" class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold">
                 <span id="ui-delivery-btn">Доставка</span>
               </button>
-              <button
-                type="button"
-                id="pickup-mode-btn"
-                onclick="setDeliveryMode(true)"
-                class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink"
-              >
+              <button type="button" id="pickup-mode-btn" onclick="setDeliveryMode(true)" class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink">
                 <span id="ui-pickup-btn">Самовывоз</span>
               </button>
             </div>
 
-            <input
-              id="sbis-customer-name"
-              type="text"
-              placeholder="Ваше имя"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
-            />
-            <input
-              id="sbis-customer-phone"
-              type="tel"
-              placeholder="Телефон (+7 999 123-45-67)"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
-            />
-            <select
-              id="sbis-customer-city"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm font-bold text-ink focus:outline-none focus:border-gold"
-            >
+            <input id="sbis-customer-name" type="text" placeholder="Ваше имя" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+            <input id="sbis-customer-phone" type="tel" placeholder="Телефон (+7 999 123-45-67)" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+            <select id="sbis-customer-city" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm font-bold text-ink focus:outline-none focus:border-gold">
               <option value="Калужская область, г. Балабаново">г. Балабаново</option>
               <option value="Калужская область, г. Балабаново, Балабаново-1">Городок Балабаново-1</option>
               <option value="Калужская область, г. Балабаново, Балабаново-2">Городок Балабаново-2</option>
@@ -464,47 +436,18 @@
               <option value="Калужская область, Боровский район, д. Кабицыно">Кабицыно</option>
               <option value="Калужская область, г. Ермолино">г. Ермолино</option>
             </select>
-            <input
-              id="sbis-customer-address"
-              type="text"
-              placeholder="Улица, дом, подъезд, кв."
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
-            />
+            <input id="sbis-customer-address" type="text" placeholder="Улица, дом, подъезд, кв." class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
             <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
-              <button
-                type="button"
-                id="pay-cash-btn"
-                onclick="setPaymentMethod('cash')"
-                class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold"
-              >
+              <button type="button" id="pay-cash-btn" onclick="setPaymentMethod('cash')" class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold">
                 <span id="ui-pay-cash-btn">Наличными</span>
               </button>
-              <button
-                type="button"
-                id="pay-card-btn"
-                onclick="setPaymentMethod('card')"
-                class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink"
-              >
+              <button type="button" id="pay-card-btn" onclick="setPaymentMethod('card')" class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink">
                 <span id="ui-pay-card-btn">Картой / перевод</span>
               </button>
             </div>
 
-            <input
-              id="sbis-change-from"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              placeholder="Сдача с суммы (например, 5000 — необязательно)"
-              oninput="updateWhatsAppLink()"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
-            />
-
-            <input
-              id="sbis-customer-comment"
-              type="text"
-              placeholder="Комментарий к заказу (необязательно)"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
-            />
+            <input id="sbis-change-from" type="number" inputmode="numeric" min="0" placeholder="Сдача с суммы (например, 5000 — необязательно)" oninput="updateWhatsAppLink()" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+            <input id="sbis-customer-comment" type="text" placeholder="Комментарий к заказу (необязательно)" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
             <div id="sbis-order-status" class="hidden text-xs font-bold rounded-xl px-3 py-2"></div>
           </div>
         </div>
@@ -516,48 +459,23 @@
           <span id="modal-total-sum" class="text-gold-dark">0 ₽</span>
         </div>
 
-        <button
-          id="sbis-submit-btn"
-          type="button"
-          onclick="submitSbisOrder()"
-          class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-md disabled:opacity-60"
-        >
+        <button id="sbis-submit-btn" type="button" onclick="submitSbisOrder()" class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-md disabled:opacity-60">
           <span id="ui-sbis-submit-btn">Отправить заказ</span>
         </button>
 
         <div class="grid grid-cols-3 gap-1.5">
-          <a
-            id="whatsapp-order-link"
-            href="https://wa.me/79611232828"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-2 py-2.5 rounded-xl bg-[#25D366] text-white text-[11px] font-extrabold hover:bg-[#1ebe5d] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
-          >
+          <a id="whatsapp-order-link" href="https://wa.me/79611232828" target="_blank" rel="noopener noreferrer" class="px-2 py-2.5 rounded-xl bg-[#25D366] text-white text-[11px] font-extrabold hover:bg-[#1ebe5d] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm">
             <span id="ui-wa-btn">WhatsApp</span>
           </a>
-          <a
-            id="max-order-link"
-            href="https://max.ru/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onclick="handleMaxClick(event)"
-            class="px-2 py-2.5 rounded-xl bg-[#2563EB] text-white text-[11px] font-extrabold hover:bg-[#1D4ED8] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
-          >
+          <a id="max-order-link" href="https://max.ru/" target="_blank" rel="noopener noreferrer" onclick="handleMaxClick(event)" class="px-2 py-2.5 rounded-xl bg-[#2563EB] text-white text-[11px] font-extrabold hover:bg-[#1D4ED8] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm">
             <span id="ui-max-btn">MAX</span>
           </a>
-          <a
-            href="tel:+79611232828"
-            class="px-2 py-2.5 rounded-xl bg-surface border border-bordergold text-ink text-[11px] font-extrabold hover:border-gold transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
-          >
+          <a href="tel:+79611232828" class="px-2 py-2.5 rounded-xl bg-surface border border-bordergold text-ink text-[11px] font-extrabold hover:border-gold transition text-center flex items-center justify-center whitespace-nowrap shadow-sm">
             <span id="ui-call-btn">Звонок</span>
           </a>
         </div>
 
-        <button
-          type="button"
-          onclick="clearCart()"
-          class="w-full py-1.5 text-xs font-bold text-muted hover:text-ink transition"
-        >
+        <button type="button" onclick="clearCart()" class="w-full py-1.5 text-xs font-bold text-muted hover:text-ink transition">
           <span id="ui-clear-cart-btn">Очистить корзину</span>
         </button>
       </div>
@@ -567,31 +485,15 @@
   <!-- ОКНО УСПЕШНОГО ЗАКАЗА -->
   <div id="order-success-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
     <div class="bg-surface w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-2 border-gold animate-fade-up space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-full bg-green-100 border-2 border-green-500 flex items-center justify-center text-3xl text-green-700">
-        ✓
-      </div>
+      <div class="w-16 h-16 mx-auto rounded-full bg-green-100 border-2 border-green-500 flex items-center justify-center text-3xl text-green-700">✓</div>
       <div class="space-y-1">
         <h3 class="font-serif text-2xl font-extrabold text-ink">Заказ отправлен!</h3>
         <p id="success-order-number" class="text-sm font-extrabold text-gold-dark"></p>
       </div>
-      <p class="text-xs sm:text-sm text-muted leading-relaxed">
-        Ваш заказ уже поступил в кафе «Самсахона №1». Вы можете отслеживать его статус прямо на сайте.
-      </p>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">Ваш заказ уже поступил в кафе «Самсахона №1». Вы можете отслеживать его статус прямо на сайте.</p>
       <div class="space-y-2">
-        <button
-          type="button"
-          onclick="closeSuccessModal(); openOrderStatusModal();"
-          class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-sm"
-        >
-          Посмотреть статус заказа
-        </button>
-        <button
-          type="button"
-          onclick="closeSuccessModal()"
-          class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40"
-        >
-          Вернуться в меню
-        </button>
+        <button type="button" onclick="closeSuccessModal(); openOrderStatusModal();" class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-sm">Посмотреть статус заказа</button>
+        <button type="button" onclick="closeSuccessModal()" class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40">Вернуться в меню</button>
       </div>
     </div>
   </div>
@@ -632,28 +534,10 @@
       </div>
 
       <div class="p-4 border-t border-bordergold bg-cream rounded-b-3xl space-y-2">
-        <button
-          id="status-refresh-btn"
-          type="button"
-          onclick="refreshActiveOrderStatus(true)"
-          class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-extrabold hover:opacity-90 transition border border-gold/40 disabled:opacity-60"
-        >
-          Обновить статус
-        </button>
+        <button id="status-refresh-btn" type="button" onclick="refreshActiveOrderStatus(true)" class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-extrabold hover:opacity-90 transition border border-gold/40 disabled:opacity-60">Обновить статус</button>
         <div class="grid grid-cols-2 gap-2">
-          <a
-            href="tel:+79611232828"
-            class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-ink text-xs font-extrabold hover:border-gold transition text-center"
-          >
-            Позвонить в кафе
-          </a>
-          <button
-            type="button"
-            onclick="dismissActiveOrder()"
-            class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-muted text-xs font-bold hover:text-ink hover:border-gold transition text-center"
-          >
-            Скрыть заказ
-          </button>
+          <a href="tel:+79611232828" class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-ink text-xs font-extrabold hover:border-gold transition text-center">Позвонить в кафе</a>
+          <button type="button" onclick="dismissActiveOrder()" class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-muted text-xs font-bold hover:text-ink hover:border-gold transition text-center">Скрыть заказ</button>
         </div>
       </div>
     </div>
@@ -678,42 +562,21 @@
 
     const UI_TEXT = {
       ru: {
-        brand: 'Самсахона №1',
-        tagline: 'При заказе любого блюда — чай или кофе бесплатно',
-        address: 'г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных',
-        deliveryNote: 'Доставка до 15 км',
-        orderPhoneLabel: 'Для заказа',
-        searchPlaceholder: 'Найти блюдо: шашлык, плов, шурпа, соус...',
-        emptyTitle: 'Ничего не найдено',
-        emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
-        showAll: 'Показать всё меню',
-        cartTitle: 'Ваш заказ',
-        orderNumberPrefix: 'Номер заказа:',
-        cutleryTitle: 'Приборы и сервировка',
-        cutlerySub: 'ложка, вилка, салфетки, зубочистка',
-        cutleryNone: 'Не нужны · 0 ₽',
-        cutleryPersons: (n) => `На ${n} чел. · бесплатно`,
-        total: 'Итого',
-        sbisSubmit: 'Отправить заказ',
-        sbisSending: 'Отправляем...',
-        copyOrder: 'Копия',
-        waBtn: 'WhatsApp',
-        maxBtn: 'MAX',
-        callBtn: 'Звонок',
-        clearCart: 'Очистить корзину',
-        cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
-        hit: 'Хит',
-        freeLabel: 'Бесплатно',
-        toastCopied: 'Текст заказа скопирован!',
-        toastCopiedForMax: 'Заказ скопирован — вставьте в MAX',
-        toastCartCleared: 'Корзина очищена',
-        deliveryBtn: 'Доставка',
-        pickupBtn: 'Самовывоз',
-        namePlaceholder: 'Ваше имя',
-        phonePlaceholder: 'Телефон (+7 999 123-45-67)',
-        addressPlaceholder: 'Улица, дом, подъезд, кв.',
-        payCash: 'Наличными',
-        payCard: 'Картой / перевод',
+        brand: 'Самсахона №1', tagline: 'При заказе любого блюда — чай или кофе бесплатно',
+        address: 'г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных', deliveryNote: 'Доставка до 15 км',
+        orderPhoneLabel: 'Для заказа', searchPlaceholder: 'Найти блюдо: шашлык, плов, шурпа, соус...',
+        emptyTitle: 'Ничего не найдено', emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
+        showAll: 'Показать всё меню', cartTitle: 'Ваш заказ', orderNumberPrefix: 'Номер заказа:',
+        cutleryTitle: 'Приборы и сервировка', cutlerySub: 'ложка, вилка, салфетки, зубочистка',
+        cutleryNone: 'Не нужны · 0 ₽', cutleryPersons: (n) => `На ${n} чел. · бесплатно`,
+        total: 'Итого', sbisSubmit: 'Отправить заказ', sbisSending: 'Отправляем...',
+        copyOrder: 'Копия', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Звонок',
+        clearCart: 'Очистить корзину', cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
+        hit: 'Хит', freeLabel: 'Бесплатно', toastCopied: 'Текст заказа скопирован!',
+        toastCopiedForMax: 'Заказ скопирован — вставьте в MAX', toastCartCleared: 'Корзина очищена',
+        deliveryBtn: 'Доставка', pickupBtn: 'Самовывоз', namePlaceholder: 'Ваше имя',
+        phonePlaceholder: 'Телефон (+7 999 123-45-67)', addressPlaceholder: 'Улица, дом, подъезд, кв.',
+        payCash: 'Наличными', payCard: 'Картой / перевод',
         changePlaceholder: 'Сдача с суммы (например, 5000 — необязательно)',
         commentPlaceholder: 'Комментарий к заказу (необязательно)',
         deliveryClosedBanner: 'Приём заказов на доставку: 10:00–19:30. Вы можете оформить самовывоз (09:00–20:00) или позвонить в кафе.',
@@ -721,130 +584,64 @@
         footerDisclaimer: 'Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.',
       },
       en: {
-        brand: 'Samsakhona №1',
-        tagline: 'Free tea or coffee with any dish order',
-        address: 'Balabanovo, 50 let Oktyabrya St., 7 · 06:00–20:00 daily',
-        deliveryNote: 'Delivery up to 15 km',
-        orderPhoneLabel: 'For orders',
-        searchPlaceholder: 'Search dish: kebab, plov, shurpa, sauce...',
-        emptyTitle: 'Nothing found',
-        emptyDesc: 'Try another search query or choose a different category.',
-        showAll: 'Show full menu',
-        cartTitle: 'Your Order',
-        orderNumberPrefix: 'Order #:',
-        cutleryTitle: 'Cutlery set',
-        cutlerySub: 'spoon, fork, napkins, toothpick',
-        cutleryNone: 'Not needed · 0 ₽',
-        cutleryPersons: (n) => `For ${n} · free`,
-        total: 'Total',
-        sbisSubmit: 'Place Order',
-        sbisSending: 'Sending...',
-        copyOrder: 'Copy',
-        waBtn: 'WhatsApp',
-        maxBtn: 'MAX',
-        callBtn: 'Call',
-        clearCart: 'Clear Cart',
-        cartEmpty: 'Your cart is empty.',
-        hit: 'Hit',
-        freeLabel: 'Free',
-        toastCopied: 'Order text copied!',
-        toastCopiedForMax: 'Order copied — paste into MAX',
-        toastCartCleared: 'Cart cleared',
-        deliveryBtn: 'Delivery',
-        pickupBtn: 'Pickup',
-        namePlaceholder: 'Your name',
-        phonePlaceholder: 'Phone (+7 999 123-45-67)',
-        addressPlaceholder: 'Street, building, entrance, apt.',
-        payCash: 'Cash',
-        payCard: 'Card / transfer',
-        changePlaceholder: 'Change from (e.g. 5000 — optional)',
-        commentPlaceholder: 'Order comment (optional)',
+        brand: 'Samsakhona №1', tagline: 'Free tea or coffee with any dish order',
+        address: 'Balabanovo, 50 let Oktyabrya St., 7 · 06:00–20:00 daily', deliveryNote: 'Delivery up to 15 km',
+        orderPhoneLabel: 'For orders', searchPlaceholder: 'Search dish: kebab, plov, shurpa, sauce...',
+        emptyTitle: 'Nothing found', emptyDesc: 'Try another search query or choose a different category.',
+        showAll: 'Show full menu', cartTitle: 'Your Order', orderNumberPrefix: 'Order #:',
+        cutleryTitle: 'Cutlery set', cutlerySub: 'spoon, fork, napkins, toothpick',
+        cutleryNone: 'Not needed · 0 ₽', cutleryPersons: (n) => `For ${n} · free`,
+        total: 'Total', sbisSubmit: 'Place Order', sbisSending: 'Sending...',
+        copyOrder: 'Copy', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Call',
+        clearCart: 'Clear Cart', cartEmpty: 'Your cart is empty.',
+        hit: 'Hit', freeLabel: 'Free', toastCopied: 'Order text copied!',
+        toastCopiedForMax: 'Order copied — paste into MAX', toastCartCleared: 'Cart cleared',
+        deliveryBtn: 'Delivery', pickupBtn: 'Pickup', namePlaceholder: 'Your name',
+        phonePlaceholder: 'Phone (+7 999 123-45-67)', addressPlaceholder: 'Street, building, entrance, apt.',
+        payCash: 'Cash', payCard: 'Card / transfer',
+        changePlaceholder: 'Change from (e.g. 5000 — optional)', commentPlaceholder: 'Order comment (optional)',
         deliveryClosedBanner: 'Delivery orders: 10:00–19:30. You can choose pickup (09:00–20:00) or call the cafe.',
         pickupClosedBanner: 'Pickup orders: 09:00–20:00. You can call the cafe.',
         footerDisclaimer: 'All prices are in rubles (₽). Plating, portion appearance, and packaging may differ slightly from photos.',
       },
       vi: {
-        brand: 'Samsakhona №1',
-        tagline: 'Tặng trà hoặc cà phê khi đặt món bất kỳ',
-        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00 hàng ngày',
-        deliveryNote: 'Giao hàng đến 15 km',
-        orderPhoneLabel: 'Đặt món',
-        searchPlaceholder: 'Tìm món: thịt nướng, plov, súp...',
-        emptyTitle: 'Không tìm thấy món nào',
-        emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
-        showAll: 'Xem toàn bộ menu',
-        cartTitle: 'Đơn của bạn',
-        orderNumberPrefix: 'Mã đơn:',
-        cutleryTitle: 'Bộ dụng cụ ăn',
-        cutlerySub: 'thìa, nĩa, khăn giấy, tăm',
-        cutleryNone: 'Không cần · 0 ₽',
-        cutleryPersons: (n) => `Cho ${n} người · miễn phí`,
-        total: 'Tổng cộng',
-        sbisSubmit: 'Gửi đơn hàng',
-        sbisSending: 'Đang gửi...',
-        copyOrder: 'Sao chép',
-        waBtn: 'WhatsApp',
-        maxBtn: 'MAX',
-        callBtn: 'Gọi',
-        clearCart: 'Xóa giỏ hàng',
-        cartEmpty: 'Giỏ hàng trống.',
-        hit: 'Bán chạy',
-        freeLabel: 'Miễn phí',
-        toastCopied: 'Đã sao chép đơn hàng!',
-        toastCopiedForMax: 'Đã sao chép — dán vào MAX',
-        toastCartCleared: 'Đã xóa giỏ hàng',
-        deliveryBtn: 'Giao hàng',
-        pickupBtn: 'Tự đến lấy',
-        namePlaceholder: 'Tên của bạn',
-        phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)',
-        addressPlaceholder: 'Đường, số nhà, căn hộ',
-        payCash: 'Tiền mặt',
-        payCard: 'Thẻ / chuyển khoản',
-        changePlaceholder: 'Tiền thối từ (vd: 5000 — tùy chọn)',
-        commentPlaceholder: 'Ghi chú đơn hàng (tùy chọn)',
+        brand: 'Samsakhona №1', tagline: 'Tặng trà hoặc cà phê khi đặt món bất kỳ',
+        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00 hàng ngày', deliveryNote: 'Giao hàng đến 15 km',
+        orderPhoneLabel: 'Đặt món', searchPlaceholder: 'Tìm món: thịt nướng, plov, súp...',
+        emptyTitle: 'Không tìm thấy món nào', emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
+        showAll: 'Xem toàn bộ menu', cartTitle: 'Đơn của bạn', orderNumberPrefix: 'Mã đơn:',
+        cutleryTitle: 'Bộ dụng cụ ăn', cutlerySub: 'thìa, nĩa, khăn giấy, tăm',
+        cutleryNone: 'Không cần · 0 ₽', cutleryPersons: (n) => `Cho ${n} người · miễn phí`,
+        total: 'Tổng cộng', sbisSubmit: 'Gửi đơn hàng', sbisSending: 'Đang gửi...',
+        copyOrder: 'Sao chép', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Gọi',
+        clearCart: 'Xóa giỏ hàng', cartEmpty: 'Giỏ hàng trống.',
+        hit: 'Bán chạy', freeLabel: 'Miễn phí', toastCopied: 'Đã sao chép đơn hàng!',
+        toastCopiedForMax: 'Đã sao chép — dán vào MAX', toastCartCleared: 'Đã xóa giỏ hàng',
+        deliveryBtn: 'Giao hàng', pickupBtn: 'Tự đến lấy', namePlaceholder: 'Tên của bạn',
+        phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)', addressPlaceholder: 'Đường, số nhà, căn hộ',
+        payCash: 'Tiền mặt', payCard: 'Thẻ / chuyển khoản',
+        changePlaceholder: 'Tiền thối từ (vd: 5000 — tùy chọn)', commentPlaceholder: 'Ghi chú đơn hàng (tùy chọn)',
         deliveryClosedBanner: 'Nhận giao hàng: 10:00–19:30. Bạn có thể chọn tự đến lấy (09:00–20:00) hoặc gọi quán.',
         pickupClosedBanner: 'Nhận tự đến lấy: 09:00–20:00. Bạn có thể gọi quán.',
         footerDisclaimer: 'Tất cả giá tính bằng rúp (₽). Trình bày món ăn, khẩu phần và bao bì có thể hơi khác so với ảnh.',
       },
       uz: {
-        brand: 'Samsaxona №1',
-        tagline: 'Istalgan taomga choy yoki kofe bepul',
-        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00, dam olish kunisiz',
-        deliveryNote: '15 km gacha yetkazib berish',
-        orderPhoneLabel: 'Buyurtma uchun',
-        searchPlaceholder: 'Qidirish: shashlik, osh, sho‘rva...',
-        emptyTitle: 'Hech narsa topilmadi',
-        emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
-        showAll: 'Butun menyuni ko‘rsatish',
-        cartTitle: 'Buyurtmangiz',
-        orderNumberPrefix: 'Buyurtma №:',
-        cutleryTitle: 'Anjomlar to‘plami',
-        cutlerySub: 'qoshiq, sanchqi, salfetka, tish kovlagich',
-        cutleryNone: 'Kerak emas · 0 ₽',
-        cutleryPersons: (n) => `${n} kishi uchun · bepul`,
-        total: 'Jami',
-        sbisSubmit: 'Buyurtma berish',
-        sbisSending: 'Yuborilmoqda...',
-        copyOrder: 'Nusxa',
-        waBtn: 'WhatsApp',
-        maxBtn: 'MAX',
-        callBtn: 'Qo‘ng‘iroq',
-        clearCart: 'Savatni tozalash',
-        cartEmpty: 'Savat bo‘sh.',
-        hit: 'Xit',
-        freeLabel: 'Bepul',
-        toastCopied: 'Buyurtma matni nusxalandi!',
-        toastCopiedForMax: 'Nusxalandi — MAX ga joylang',
-        toastCartCleared: 'Savat tozalandi',
-        deliveryBtn: 'Yetkazish',
-        pickupBtn: 'Olib ketish',
-        namePlaceholder: 'Ismingiz',
-        phonePlaceholder: 'Telefon (+7 999 123-45-67)',
-        addressPlaceholder: 'Ko‘cha, uy, kirish, xonadon',
-        payCash: 'Naqd pul',
-        payCard: 'Karta / o‘tkazma',
-        changePlaceholder: 'Qaytim summasi (masalan, 5000 — ixtiyoriy)',
-        commentPlaceholder: 'Buyurtma izohi (ixtiyoriy)',
+        brand: 'Samsaxona №1', tagline: 'Istalgan taomga choy yoki kofe bepul',
+        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00, dam olish kunisiz', deliveryNote: '15 km gacha yetkazib berish',
+        orderPhoneLabel: 'Buyurtma uchun', searchPlaceholder: 'Qidirish: shashlik, osh, sho‘rva...',
+        emptyTitle: 'Hech narsa topilmadi', emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
+        showAll: 'Butun menyuni ko‘rsatish', cartTitle: 'Buyurtmangiz', orderNumberPrefix: 'Buyurtma №:',
+        cutleryTitle: 'Anjomlar to‘plami', cutlerySub: 'qoshiq, sanchqi, salfetka, tish kovlagich',
+        cutleryNone: 'Kerak emas · 0 ₽', cutleryPersons: (n) => `${n} kishi uchun · bepul`,
+        total: 'Jami', sbisSubmit: 'Buyurtma berish', sbisSending: 'Yuborilmoqda...',
+        copyOrder: 'Nusxa', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Qo‘ng‘iroq',
+        clearCart: 'Savatni tozalash', cartEmpty: 'Savat bo‘sh.',
+        hit: 'Xit', freeLabel: 'Bepul', toastCopied: 'Buyurtma matni nusxalandi!',
+        toastCopiedForMax: 'Nusxalandi — MAX ga joylang', toastCartCleared: 'Savat tozalandi',
+        deliveryBtn: 'Yetkazish', pickupBtn: 'Olib ketish', namePlaceholder: 'Ismingiz',
+        phonePlaceholder: 'Telefon (+7 999 123-45-67)', addressPlaceholder: 'Ko‘cha, uy, kirish, xonadon',
+        payCash: 'Naqd pul', payCard: 'Karta / o‘tkazma',
+        changePlaceholder: 'Qaytim summasi (masalan, 5000 — ixtiyoriy)', commentPlaceholder: 'Buyurtma izohi (ixtiyoriy)',
         deliveryClosedBanner: 'Yetkazib berish: 10:00–19:30. Olib ketishni tanlashingiz (09:00–20:00) yoki qo‘ng‘iroq qilishingiz mumkin.',
         pickupClosedBanner: 'Olib ketish: 09:00–20:00. Kafega qo‘ng‘iroq qiling.',
         footerDisclaimer: 'Barcha narxlar rublda (₽) ko‘rsatilgan. Taom ko‘rinishi, tortilishi va qadoqlanishi rasmdan biroz farq qilishi mumkin.',
@@ -923,28 +720,69 @@
     let isPickupMode = false;
     let paymentMethod = 'cash';
 
-    /* Умное скрытие/показ инфо-блока при прокрутке */
+    /* Умное скрытие/показ инфо-блока с замером реальной высоты */
     let lastScrollY = 0;
-    function syncHeaderHeights() {
+    let infoExpandedHeight = 0;
+
+    function getScrollY() {
+      return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    }
+
+    function measureCafeInfo() {
+      const header = document.getElementById('site-header');
+      const wrap = document.querySelector('.cafe-info-wrap');
+      if (!header || !wrap) return;
+
+      const wasCompact = header.classList.contains('is-compact');
+      header.classList.remove('is-compact');
+      wrap.style.height = 'auto';
+      infoExpandedHeight = wrap.scrollHeight;
+      wrap.style.height = wasCompact ? '0px' : `${infoExpandedHeight}px`;
+      if (wasCompact) header.classList.add('is-compact');
+
       const topBar = document.getElementById('top-bar');
-      if (!topBar) return;
-      const h = topBar.offsetHeight || 64;
+      const h = topBar ? topBar.offsetHeight : 60;
       document.documentElement.style.setProperty('--top-bar-h', `${h}px`);
       document.documentElement.style.setProperty('--sticky-nav-top', `${h}px`);
     }
 
-    function initScrollHeaderBehavior() {
+    function setCompactHeader(compact) {
       const header = document.getElementById('site-header');
-      lastScrollY = window.scrollY;
+      const wrap = document.querySelector('.cafe-info-wrap');
+      if (!header || !wrap) return;
+      if (!infoExpandedHeight) measureCafeInfo();
+
+      if (compact) {
+        header.classList.add('is-compact');
+        wrap.style.height = '0px';
+      } else {
+        header.classList.remove('is-compact');
+        wrap.style.height = `${infoExpandedHeight}px`;
+      }
+
+      requestAnimationFrame(() => {
+        const topBar = document.getElementById('top-bar');
+        const h = topBar ? topBar.offsetHeight : 60;
+        document.documentElement.style.setProperty('--sticky-nav-top', `${h}px`);
+      });
+    }
+
+    function initScrollHeaderBehavior() {
+      lastScrollY = getScrollY();
+      let ticking = false;
       window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        if (!header) return;
-        if (y > 95 && y > lastScrollY + 4) {
-          header.classList.add('is-compact');
-        } else if (y < lastScrollY - 12 || y <= 60) {
-          header.classList.remove('is-compact');
-        }
-        lastScrollY = y;
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const y = getScrollY();
+          if (y > 120 && y > lastScrollY + 10) {
+            setCompactHeader(true);
+          } else if (y < lastScrollY - 14 || y <= 40) {
+            setCompactHeader(false);
+          }
+          lastScrollY = y;
+          ticking = false;
+        });
       }, { passive: true });
     }
 
@@ -989,6 +827,7 @@
       document.documentElement.lang = lang;
       try { localStorage.setItem(STORAGE_KEY_LANG, lang); } catch (e) {}
       applyTranslations(); renderCategories(); renderMenu(); renderCartModalItems(); renderOrderNumberBadge(); updateWhatsAppLink();
+      measureCafeInfo();
     }
     function t(key) { return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.ru[key] || key; }
     function renderCutleryUI() {
@@ -1454,16 +1293,16 @@
     document.getElementById('cart-modal').addEventListener('click', e => { if (e.target.id === 'cart-modal') closeCartModal(); });
     document.getElementById('order-status-modal').addEventListener('click', e => { if (e.target.id === 'order-status-modal') closeOrderStatusModal(); });
 
-    window.addEventListener('resize', syncHeaderHeights);
+    window.addEventListener('resize', measureCafeInfo);
     window.addEventListener('DOMContentLoaded', () => {
-      syncHeaderHeights();
-      initScrollHeaderBehavior();
       activeOrder = loadActiveOrder();
       applyTranslations();
       renderCategories();
       renderMenu();
       updateCartUI();
       renderActiveOrderUI();
+      measureCafeInfo();
+      initScrollHeaderBehavior();
       if (activeOrder && !activeOrder.isFinal) {
         refreshActiveOrderStatus(false);
         startOrderStatusPolling();
