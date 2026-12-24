@@ -1015,7 +1015,10 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.error) {
-          throw new Error(data.error || `Ошибка сервера (${res.status})`);
+          const errMsg = typeof data.error === 'string'
+            ? data.error
+            : (data.error?.message || data.details?.message || JSON.stringify(data.error || data.details || data));
+          throw new Error(errMsg || `Ошибка сервера (${res.status})`);
         }
         showSbisStatus(`Заказ № ${ensureOrderNumber()} успешно отправлен в кафе!`, false);
         showToast('Заказ отправлен!');
