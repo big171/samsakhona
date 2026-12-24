@@ -345,7 +345,7 @@
                 onclick="setDeliveryMode(false)"
                 class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold"
               >
-                Доставка
+                <span id="ui-delivery-btn">Доставка</span>
               </button>
               <button
                 type="button"
@@ -353,20 +353,20 @@
                 onclick="setDeliveryMode(true)"
                 class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink"
               >
-                Самовывоз
+                <span id="ui-pickup-btn">Самовывоз</span>
               </button>
             </div>
 
             <input
               id="sbis-customer-name"
               type="text"
-              placeholder="Ваше имя"
+              id="ui-name-input" placeholder="Ваше имя"
               class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
             />
             <input
               id="sbis-customer-phone"
               type="tel"
-              placeholder="Телефон (+7 999 123-45-67)"
+              id="ui-phone-input" placeholder="Телефон (+7 999 123-45-67)"
               class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
             />
             <select
@@ -385,7 +385,7 @@
             <input
               id="sbis-customer-address"
               type="text"
-              placeholder="Улица, дом, подъезд, кв."
+              id="ui-address-input" placeholder="Улица, дом, подъезд, кв."
               class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
             />
             <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
@@ -395,7 +395,7 @@
                 onclick="setPaymentMethod('cash')"
                 class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold"
               >
-                Наличными
+                <span id="ui-pay-cash-btn">Наличными</span>
               </button>
               <button
                 type="button"
@@ -403,7 +403,7 @@
                 onclick="setPaymentMethod('card')"
                 class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink"
               >
-                Картой / перевод
+                <span id="ui-pay-card-btn">Картой / перевод</span>
               </button>
             </div>
 
@@ -412,7 +412,7 @@
               type="number"
               inputmode="numeric"
               min="0"
-              placeholder="Сдача с суммы (например, 5000 — необязательно)"
+              id="ui-change-input" placeholder="Сдача с суммы (например, 5000 — необязательно)"
               oninput="updateWhatsAppLink()"
               class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
             />
@@ -420,7 +420,7 @@
             <input
               id="sbis-customer-comment"
               type="text"
-              placeholder="Комментарий к заказу (необязательно)"
+              id="ui-comment-input" placeholder="Комментарий к заказу (необязательно)"
               class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
             />
             <div id="sbis-order-status" class="hidden text-xs font-bold rounded-xl px-3 py-2"></div>
@@ -634,6 +634,17 @@
         toastCopied: 'Текст заказа скопирован!',
         toastCopiedForMax: 'Заказ скопирован — вставьте в MAX',
         toastCartCleared: 'Корзина очищена',
+        deliveryBtn: 'Доставка',
+        pickupBtn: 'Самовывоз',
+        namePlaceholder: 'Ваше имя',
+        phonePlaceholder: 'Телефон (+7 999 123-45-67)',
+        addressPlaceholder: 'Улица, дом, подъезд, кв.',
+        payCash: 'Наличными',
+        payCard: 'Картой / перевод',
+        changePlaceholder: 'Сдача с суммы (например, 5000 — необязательно)',
+        commentPlaceholder: 'Комментарий к заказу (необязательно)',
+        deliveryClosedBanner: 'Приём заказов на доставку: 10:00–19:30. Вы можете оформить самовывоз (09:00–20:00) или позвонить в кафе.',
+        pickupClosedBanner: 'Приём заказов на самовывоз: 09:00–20:00. Вы можете позвонить в кафе.',
         footerDisclaimer: 'Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.',
       },
       en: {
@@ -666,6 +677,17 @@
         toastCopied: 'Order text copied!',
         toastCopiedForMax: 'Order copied — paste into MAX',
         toastCartCleared: 'Cart cleared',
+        deliveryBtn: 'Delivery',
+        pickupBtn: 'Pickup',
+        namePlaceholder: 'Your name',
+        phonePlaceholder: 'Phone (+7 999 123-45-67)',
+        addressPlaceholder: 'Street, building, entrance, apt.',
+        payCash: 'Cash',
+        payCard: 'Card / transfer',
+        changePlaceholder: 'Change from (e.g. 5000 — optional)',
+        commentPlaceholder: 'Order comment (optional)',
+        deliveryClosedBanner: 'Delivery orders: 10:00–19:30. You can choose pickup (09:00–20:00) or call the cafe.',
+        pickupClosedBanner: 'Pickup orders: 09:00–20:00. You can call the cafe.',
         footerDisclaimer: 'All prices are in rubles (₽). Plating, portion appearance, and packaging may differ slightly from photos.',
       },
       vi: {
@@ -698,6 +720,17 @@
         toastCopied: 'Đã sao chép đơn hàng!',
         toastCopiedForMax: 'Đã sao chép — dán vào MAX',
         toastCartCleared: 'Đã xóa giỏ hàng',
+        deliveryBtn: 'Giao hàng',
+        pickupBtn: 'Tự đến lấy',
+        namePlaceholder: 'Tên của bạn',
+        phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)',
+        addressPlaceholder: 'Đường, số nhà, căn hộ',
+        payCash: 'Tiền mặt',
+        payCard: 'Thẻ / chuyển khoản',
+        changePlaceholder: 'Tiền thối từ (vd: 5000 — tùy chọn)',
+        commentPlaceholder: 'Ghi chú đơn hàng (tùy chọn)',
+        deliveryClosedBanner: 'Nhận giao hàng: 10:00–19:30. Bạn có thể chọn tự đến lấy (09:00–20:00) hoặc gọi quán.',
+        pickupClosedBanner: 'Nhận tự đến lấy: 09:00–20:00. Bạn có thể gọi quán.',
         footerDisclaimer: 'Tất cả giá tính bằng rúp (₽). Trình bày món ăn, khẩu phần và bao bì có thể hơi khác so với ảnh.',
       },
       uz: {
@@ -730,6 +763,17 @@
         toastCopied: 'Buyurtma matni nusxalandi!',
         toastCopiedForMax: 'Nusxalandi — MAX ga joylang',
         toastCartCleared: 'Savat tozalandi',
+        deliveryBtn: 'Yetkazish',
+        pickupBtn: 'Olib ketish',
+        namePlaceholder: 'Ismingiz',
+        phonePlaceholder: 'Telefon (+7 999 123-45-67)',
+        addressPlaceholder: 'Ko‘cha, uy, kirish, xonadon',
+        payCash: 'Naqd pul',
+        payCard: 'Karta / o‘tkazma',
+        changePlaceholder: 'Qaytim summasi (masalan, 5000 — ixtiyoriy)',
+        commentPlaceholder: 'Buyurtma izohi (ixtiyoriy)',
+        deliveryClosedBanner: 'Yetkazib berish: 10:00–19:30. Olib ketishni tanlashingiz (09:00–20:00) yoki qo‘ng‘iroq qilishingiz mumkin.',
+        pickupClosedBanner: 'Olib ketish: 09:00–20:00. Kafega qo‘ng‘iroq qiling.',
         footerDisclaimer: 'Barcha narxlar rublda (₽) ko‘rsatilgan. Taom ko‘rinishi, tortilishi va qadoqlanishi rasmdan biroz farq qilishi mumkin.',
       },
     };
@@ -1098,9 +1142,7 @@
       const blockSubmit = !openNow;
 
       if (blockSubmit) {
-        banner.textContent = isPickupMode
-          ? 'Сейчас приём заказов на самовывоз закрыт (работаем с 09:00 до 20:00). Вы можете позвонить в кафе.'
-          : 'Сейчас приём заказов на доставку закрыт (работаем с 10:00 до 19:30). Вы можете проверить самовывоз (09:00–20:00) или позвонить в кафе.';
+        banner.textContent = isPickupMode ? t('pickupClosedBanner') : t('deliveryClosedBanner');
         banner.classList.remove('hidden');
         submitBtn.disabled = true;
       } else {
@@ -1477,6 +1519,25 @@
       document.getElementById('ui-max-btn').textContent = t('maxBtn');
       document.getElementById('ui-call-btn').textContent = t('callBtn');
       document.getElementById('ui-clear-cart-btn').textContent = t('clearCart');
+      const dBtn = document.getElementById('ui-delivery-btn');
+      const pBtn = document.getElementById('ui-pickup-btn');
+      const cashBtn = document.getElementById('ui-pay-cash-btn');
+      const cardBtn = document.getElementById('ui-pay-card-btn');
+      if (dBtn) dBtn.textContent = t('deliveryBtn');
+      if (pBtn) pBtn.textContent = t('pickupBtn');
+      if (cashBtn) cashBtn.textContent = t('payCash');
+      if (cardBtn) cardBtn.textContent = t('payCard');
+      const nameInp = document.getElementById('ui-name-input');
+      const phoneInp = document.getElementById('ui-phone-input');
+      const addrInp = document.getElementById('ui-address-input');
+      const changeInp = document.getElementById('ui-change-input');
+      const commentInp = document.getElementById('ui-comment-input');
+      if (nameInp) nameInp.placeholder = t('namePlaceholder');
+      if (phoneInp) phoneInp.placeholder = t('phonePlaceholder');
+      if (addrInp) addrInp.placeholder = t('addressPlaceholder');
+      if (changeInp) changeInp.placeholder = t('changePlaceholder');
+      if (commentInp) commentInp.placeholder = t('commentPlaceholder');
+      updateDeliveryHoursBanner();
       renderCutleryUI();
       renderOrderNumberBadge();
     }
