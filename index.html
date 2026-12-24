@@ -290,8 +290,8 @@
 
   <!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ -->
   <div id="cart-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
-    <div class="bg-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-gold animate-fade-up">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl gap-2">
+    <div class="bg-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-gold animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl gap-2 shrink-0">
         <div class="min-w-0">
           <h3 id="ui-cart-modal-title" class="font-serif text-xl font-extrabold text-gold">Ваш заказ</h3>
           <div id="cart-order-number" class="text-xs font-bold text-cream/85 mt-0.5"></div>
@@ -299,76 +299,198 @@
         <button type="button" onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <div id="cart-items-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
-
-      <div class="p-5 border-t border-bordergold bg-cream rounded-b-3xl space-y-2.5">
-        <!-- ПРИБОРЫ / СЕРВИРОВКА -->
-        <div class="bg-surface border border-bordergold rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div id="ui-cutlery-title" class="text-xs sm:text-sm font-bold text-ink">Приборы и сервировка</div>
-            <div id="ui-cutlery-sub" class="text-[11px] text-muted/85 truncate">ложка, вилка, салфетки, зубочистка</div>
-            <div id="ui-cutlery-status" class="text-[11px] text-muted mt-0.5">Не нужны · 0 ₽</div>
-          </div>
-          <div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40 shrink-0">
-            <button type="button" onclick="changeCutleryQty(-1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:bg-white transition flex items-center justify-center">−</button>
-            <span id="cutlery-qty-value" class="w-5 text-center text-xs font-bold text-ink">0</span>
-            <button type="button" onclick="changeCutleryQty(1)" class="w-7 h-7 rounded-lg bg-ink text-gold font-bold hover:opacity-90 transition flex items-center justify-center">+</button>
-          </div>
+      <!-- ЭКРАН УСПЕШНОЙ ОТПРАВКИ В СБИС ПРЕСТО -->
+      <div id="order-success-view" class="hidden p-6 text-center space-y-4 overflow-y-auto">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-bold border border-emerald-300">✓</div>
+        <h4 id="ui-success-title" class="font-serif text-2xl font-extrabold text-ink">Заказ отправлен!</h4>
+        <p id="ui-success-desc" class="text-sm text-muted leading-relaxed">Ваш заказ поступил на кассу кафе «Самсахона №1». Мы скоро свяжемся с вами для подтверждения.</p>
+        <div class="bg-cream border border-bordergold rounded-2xl px-4 py-3">
+          <div id="ui-success-number-label" class="text-xs font-bold text-muted uppercase tracking-wider">Номер заказа</div>
+          <div id="order-success-number" class="text-lg font-extrabold text-gold-dark mt-0.5">—</div>
         </div>
-
-        <div class="flex items-center justify-between text-base font-extrabold text-ink mb-1">
-          <span id="ui-cart-total-label">Итого</span>
-          <span id="modal-total-sum" class="text-gold-dark">0 ₽</span>
-        </div>
-
         <button
           type="button"
-          onclick="copyOrderText()"
-          class="w-full px-4 py-3.5 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40"
+          onclick="closeOrderSuccess()"
+          class="w-full px-4 py-3.5 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition"
         >
-          <span id="ui-copy-order-btn">Скопировать заказ</span>
+          <span id="ui-success-close-btn">Вернуться в меню</span>
         </button>
+      </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <a
-            id="whatsapp-order-link"
-            href="https://wa.me/79611232828"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-2 py-3 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1ebe5d] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+      <!-- ОСНОВНОЕ СОДЕРЖИМОЕ КОРЗИНЫ И ФОРМА ЗАКАЗА -->
+      <div id="cart-main-view" class="flex flex-col flex-1 min-h-0 overflow-y-auto">
+        <div id="cart-items-list" class="p-5 space-y-3"></div>
+
+        <div class="p-5 border-t border-bordergold bg-cream rounded-b-3xl space-y-3">
+          <!-- ПРИБОРЫ / СЕРВИРОВКА -->
+          <div class="bg-surface border border-bordergold rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div id="ui-cutlery-title" class="text-xs sm:text-sm font-bold text-ink">Приборы и сервировка</div>
+              <div id="ui-cutlery-sub" class="text-[11px] text-muted/85 truncate">ложка, вилка, салфетки, зубочистка</div>
+              <div id="ui-cutlery-status" class="text-[11px] text-muted mt-0.5">Не нужны · 0 ₽</div>
+            </div>
+            <div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40 shrink-0">
+              <button type="button" onclick="changeCutleryQty(-1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:bg-white transition flex items-center justify-center">−</button>
+              <span id="cutlery-qty-value" class="w-5 text-center text-xs font-bold text-ink">0</span>
+              <button type="button" onclick="changeCutleryQty(1)" class="w-7 h-7 rounded-lg bg-ink text-gold font-bold hover:opacity-90 transition flex items-center justify-center">+</button>
+            </div>
+          </div>
+
+          <!-- ФОРМА ОФОРМЛЕНИЯ ЗАКАЗА В СБИС ПРЕСТО -->
+          <div id="sbis-checkout-form" class="bg-surface border border-bordergold rounded-2xl p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-1.5 bg-cream p-1 rounded-xl border border-bordergold">
+              <button
+                type="button"
+                id="btn-delivery"
+                onclick="setDeliveryType('delivery')"
+                class="py-2 rounded-lg text-xs font-bold transition bg-ink text-gold shadow-xs"
+              >
+                <span id="ui-delivery-btn">Доставка</span>
+              </button>
+              <button
+                type="button"
+                id="btn-pickup"
+                onclick="setDeliveryType('pickup')"
+                class="py-2 rounded-lg text-xs font-bold transition text-muted hover:text-ink"
+              >
+                <span id="ui-pickup-btn">Самовывоз</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                id="order-name"
+                type="text"
+                autocomplete="name"
+                oninput="updateWhatsAppLink()"
+                placeholder="Ваше имя"
+                class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
+              />
+              <input
+                id="order-phone"
+                type="tel"
+                autocomplete="tel"
+                oninput="updateWhatsAppLink()"
+                placeholder="+7 (999) 000-00-00 *"
+                class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
+              />
+            </div>
+
+            <div id="order-address-wrap">
+              <input
+                id="order-address"
+                type="text"
+                autocomplete="street-address"
+                oninput="updateWhatsAppLink()"
+                placeholder="Адрес доставки (улица, дом, кв.) *"
+                class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                id="btn-pay-cash"
+                onclick="setPaymentMethod('cash')"
+                class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-ink text-gold border-gold"
+              >
+                <span id="ui-pay-cash">Наличные</span>
+              </button>
+              <button
+                type="button"
+                id="btn-pay-card"
+                onclick="setPaymentMethod('card')"
+                class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-cream text-ink border-bordergold hover:border-gold"
+              >
+                <span id="ui-pay-card">Картой при получении</span>
+              </button>
+            </div>
+
+            <input
+              id="order-comment"
+              type="text"
+              oninput="updateWhatsAppLink()"
+              placeholder="Комментарий к заказу (необязательно)"
+              class="w-full px-3 py-2 rounded-xl bg-cream/60 border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold"
+            />
+
+            <div id="order-error-box" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-base font-extrabold text-ink pt-0.5">
+            <span id="ui-cart-total-label">Итого</span>
+            <span id="modal-total-sum" class="text-gold-dark">0 ₽</span>
+          </div>
+
+          <!-- ОСНОВНАЯ КНОПКА ОТПРАВКИ В СБИС ПРЕСТО -->
+          <button
+            id="submit-sbis-btn"
+            type="button"
+            onclick="submitOrderToSbis()"
+            class="w-full px-4 py-3.5 rounded-2xl bg-gradient-to-r from-gold via-[#D9B155] to-gold text-ink text-sm font-extrabold hover:brightness-105 active:scale-[0.99] transition shadow-md border border-gold-dark/30 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            <span id="ui-wa-btn">WhatsApp</span>
-          </a>
-          <a
-            id="max-order-link"
-            href="https://max.ru/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onclick="handleMaxClick(event)"
-            class="px-2 py-3 rounded-xl bg-[#2563EB] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1D4ED8] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+            <span id="ui-submit-sbis-btn">Отправить заказ в кафе</span>
+          </button>
+
+          <div class="flex items-center gap-2 pt-1">
+            <div class="h-px bg-bordergold flex-1"></div>
+            <span id="ui-or-manual-label" class="text-[11px] font-bold text-muted uppercase tracking-wider">или вручную</span>
+            <div class="h-px bg-bordergold flex-1"></div>
+          </div>
+
+          <button
+            type="button"
+            onclick="copyOrderText()"
+            class="w-full px-4 py-2.5 rounded-xl bg-ink text-gold text-xs sm:text-sm font-bold hover:opacity-90 transition border border-gold/40"
           >
-            <span id="ui-max-btn">MAX</span>
-          </a>
-          <a
-            href="tel:+79611232828"
-            class="px-2 py-3 rounded-xl bg-gold text-ink text-xs sm:text-sm font-extrabold hover:bg-amber-400 transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+            <span id="ui-copy-order-btn">Скопировать заказ</span>
+          </button>
+
+          <div class="grid grid-cols-3 gap-2">
+            <a
+              id="whatsapp-order-link"
+              href="https://wa.me/79611232828"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-2 py-2.5 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1ebe5d] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+            >
+              <span id="ui-wa-btn">WhatsApp</span>
+            </a>
+            <a
+              id="max-order-link"
+              href="https://max.ru/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="handleMaxClick(event)"
+              class="px-2 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs sm:text-sm font-extrabold hover:bg-[#1D4ED8] transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+            >
+              <span id="ui-max-btn">MAX</span>
+            </a>
+            <a
+              href="tel:+79611232828"
+              class="px-2 py-2.5 rounded-xl bg-gold text-ink text-xs sm:text-sm font-extrabold hover:bg-amber-400 transition text-center flex items-center justify-center whitespace-nowrap shadow-sm"
+            >
+              <span id="ui-call-btn">Звонок</span>
+            </a>
+          </div>
+
+          <button
+            type="button"
+            onclick="clearCart()"
+            class="w-full py-1.5 text-xs font-bold text-muted hover:text-ink transition"
           >
-            <span id="ui-call-btn">Звонок</span>
-          </a>
+            <span id="ui-clear-cart-btn">Очистить корзину</span>
+          </button>
         </div>
-
-        <button
-          type="button"
-          onclick="clearCart()"
-          class="w-full py-2 text-xs font-bold text-muted hover:text-ink transition"
-        >
-          <span id="ui-clear-cart-btn">Очистить корзину</span>
-        </button>
       </div>
     </div>
   </div>
 
   <script>
+    // Адрес вашего Cloudflare Worker (вставьте сюда URL после публикации worker.js, без слэша в конце)
+    // Пример: 'https://samsakhona-sbis.your-name.workers.dev'
+    const SBIS_PROXY_URL = '';
+
     const WHATSAPP_PHONE = '79611232828';
     const MAX_URL = 'https://max.ru/';
     const MAX_CUTLERY_QTY = 20;
@@ -422,6 +544,25 @@
         toastCopiedForMax: 'Заказ скопирован — вставьте в MAX',
         toastCartCleared: 'Корзина очищена',
         footerDisclaimer: 'Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.',
+        deliveryBtn: 'Доставка',
+        pickupBtn: 'Самовывоз',
+        namePlaceholder: 'Ваше имя',
+        phonePlaceholder: '+7 (999) 000-00-00 *',
+        addressPlaceholder: 'Адрес доставки (улица, дом, кв.) *',
+        payCash: 'Наличные',
+        payCard: 'Картой при получении',
+        commentPlaceholder: 'Комментарий к заказу (необязательно)',
+        submitSbisBtn: 'Отправить заказ в кафе',
+        submittingSbisBtn: 'Отправляем заказ...',
+        orManualLabel: 'или вручную',
+        successTitle: 'Заказ отправлен!',
+        successDesc: 'Ваш заказ поступил на кассу кафе «Самсахона №1». Мы скоро свяжемся с вами для подтверждения.',
+        successNumberLabel: 'Номер заказа',
+        successCloseBtn: 'Вернуться в меню',
+        errProxyMissing: 'Интеграция с СБИС ещё не подключена (не указан SBIS_PROXY_URL). Отправьте заказ через WhatsApp или звонок.',
+        errPhoneRequired: 'Пожалуйста, укажите корректный номер телефона.',
+        errAddressRequired: 'Пожалуйста, укажите адрес доставки.',
+        errNetwork: 'Не удалось отправить заказ. Попробуйте ещё раз или отправьте через WhatsApp.',
       },
       en: {
         brand: 'Samsakhona №1',
@@ -455,6 +596,25 @@
         toastCopiedForMax: 'Order copied — paste into MAX',
         toastCartCleared: 'Cart cleared',
         footerDisclaimer: 'All prices are in rubles (₽). Plating, portion appearance, and packaging may differ slightly from photos.',
+        deliveryBtn: 'Delivery',
+        pickupBtn: 'Pickup',
+        namePlaceholder: 'Your name',
+        phonePlaceholder: '+7 (999) 000-00-00 *',
+        addressPlaceholder: 'Delivery address (street, apt) *',
+        payCash: 'Cash',
+        payCard: 'Card on delivery',
+        commentPlaceholder: 'Order comment (optional)',
+        submitSbisBtn: 'Send Order to Cafe',
+        submittingSbisBtn: 'Sending order...',
+        orManualLabel: 'or manually',
+        successTitle: 'Order Sent!',
+        successDesc: 'Your order has been sent to Samsakhona №1 POS. We will contact you shortly to confirm.',
+        successNumberLabel: 'Order Number',
+        successCloseBtn: 'Back to Menu',
+        errProxyMissing: 'POS integration is not configured yet. Please send your order via WhatsApp or phone call.',
+        errPhoneRequired: 'Please enter a valid phone number.',
+        errAddressRequired: 'Please enter your delivery address.',
+        errNetwork: 'Could not send order. Please try again or use WhatsApp.',
       },
       vi: {
         brand: 'Samsakhona №1',
@@ -488,6 +648,25 @@
         toastCopiedForMax: 'Đã sao chép — dán vào MAX',
         toastCartCleared: 'Đã xóa giỏ hàng',
         footerDisclaimer: 'Tất cả giá tính bằng rúp (₽). Trình bày món ăn, khẩu phần và bao bì có thể hơi khác so với ảnh.',
+        deliveryBtn: 'Giao hàng',
+        pickupBtn: 'Tự đến lấy',
+        namePlaceholder: 'Tên của bạn',
+        phonePlaceholder: '+7 (999) 000-00-00 *',
+        addressPlaceholder: 'Địa chỉ giao hàng *',
+        payCash: 'Tiền mặt',
+        payCard: 'Thẻ khi nhận',
+        commentPlaceholder: 'Ghi chú đơn hàng (tùy chọn)',
+        submitSbisBtn: 'Gửi đơn tới quán',
+        submittingSbisBtn: 'Đang gửi đơn...',
+        orManualLabel: 'hoặc gửi thủ công',
+        successTitle: 'Đã gửi đơn!',
+        successDesc: 'Đơn hàng của bạn đã được chuyển tới quầy thu ngân Samsakhona №1.',
+        successNumberLabel: 'Mã đơn hàng',
+        successCloseBtn: 'Quay lại menu',
+        errProxyMissing: 'Chưa kết nối hệ thống POS. Vui lòng gửi đơn qua WhatsApp hoặc gọi điện.',
+        errPhoneRequired: 'Vui lòng nhập số điện thoại hợp lệ.',
+        errAddressRequired: 'Vui lòng nhập địa chỉ giao hàng.',
+        errNetwork: 'Không thể gửi đơn. Vui lòng thử lại hoặc dùng WhatsApp.',
       },
       uz: {
         brand: 'Samsaxona №1',
@@ -521,6 +700,25 @@
         toastCopiedForMax: 'Nusxalandi — MAX ga joylang',
         toastCartCleared: 'Savat tozalandi',
         footerDisclaimer: 'Barcha narxlar rublda (₽) ko‘rsatilgan. Taom ko‘rinishi, tortilishi va qadoqlanishi rasmdan biroz farq qilishi mumkin.',
+        deliveryBtn: 'Yetkazib berish',
+        pickupBtn: 'Olib ketish',
+        namePlaceholder: 'Ismingiz',
+        phonePlaceholder: '+7 (999) 000-00-00 *',
+        addressPlaceholder: 'Yetkazib berish manzili *',
+        payCash: 'Naqd pul',
+        payCard: 'Karta orqali',
+        commentPlaceholder: 'Buyurtmaga izoh (ixtiyoriy)',
+        submitSbisBtn: 'Buyurtmani kafega yuborish',
+        submittingSbisBtn: 'Yuborilmoqda...',
+        orManualLabel: 'yoki qo‘lda',
+        successTitle: 'Buyurtma yuborildi!',
+        successDesc: 'Buyurtmangiz Samsaxona №1 kassasiga tushdi. Tez orada siz bilan bog‘lanamiz.',
+        successNumberLabel: 'Buyurtma raqami',
+        successCloseBtn: 'Menyuga qaytish',
+        errProxyMissing: 'Kassa integratsiyasi hali ulanmagan. Iltimos, WhatsApp yoki qo‘ng‘iroq orqali yuboring.',
+        errPhoneRequired: 'Iltimos, to‘g‘ri telefon raqamini kiriting.',
+        errAddressRequired: 'Iltimos, yetkazib berish manzilini kiriting.',
+        errNetwork: 'Buyurtmani yuborib bo‘lmadi. Qayta urinib ko‘ring yoki WhatsApp orqali yuboring.',
       },
     };
 
@@ -538,168 +736,168 @@
 
     const DEFAULT_MENU_ITEMS = [
       {
-        id: 101, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🍢',
+        id: 101, categoryId: 'shashlik', price: 250, badge: false, available: true, sbisNom: '', icon: '🍢',
         photo: './photos/lula_beef.PNG',
         name: { ru: 'Люля-кебаб из говядины', en: 'Beef Lula Kebab', vi: 'Lula-kabob bò', uz: 'Mol go‘shtidan lula-kabob' },
         desc: { ru: 'Сочный рубленый фарш из говядины с добавлением зелени и лука.', en: 'Juicy minced beef with herbs and onion.', vi: 'Thịt bò băm với rau thơm và hành.', uz: 'Ko‘kat va piyoz qo‘shilgan shirali mol qiymasi.' },
       },
       {
-        id: 102, categoryId: 'shashlik', price: 290, badge: true, available: true, icon: '🧀',
+        id: 102, categoryId: 'shashlik', price: 290, badge: true, available: true, sbisNom: '', icon: '🧀',
         photo: './photos/lula_cheese.JPEG',
         name: { ru: 'Сырный люля-кебаб', en: 'Cheese Lula Kebab', vi: 'Lula-kabob phô mai', uz: 'Pishloqli lula-kabob' },
         desc: { ru: 'Сочный рубленый фарш из говядины с добавлением тянущегося сыра, зелени и лука.', en: 'Juicy minced beef with melted cheese, herbs, and onion.', vi: 'Thịt bò băm kèm phô mai kéo sợi và rau thơm.', uz: 'Eriydigan pishloq, ko‘kat va piyozli mol qiymasi.' },
       },
       {
-        id: 103, categoryId: 'shashlik', price: 280, badge: false, available: true, icon: '🍗',
+        id: 103, categoryId: 'shashlik', price: 280, badge: false, available: true, sbisNom: '', icon: '🍗',
         photo: './photos/shashlik_chicken.JPEG',
         name: { ru: 'Шашлык из курицы', en: 'Chicken Shashlik', vi: 'Thịt gà nướng', uz: 'Tovuq shashlik' },
         desc: { ru: 'Сочные кусочки куриного филе в ароматном маринаде со специями.', en: 'Juicy chicken fillet in aromatic spice marinade.', vi: 'Phi lê gà tẩm gia vị nướng thơm.', uz: 'Xushbo‘y marinaddagi tovuq filesi shashligi.' },
       },
       {
-        id: 104, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🥗',
+        id: 104, categoryId: 'shashlik', price: 250, badge: false, available: true, sbisNom: '', icon: '🥗',
         photo: './photos/veg_assorti.JPEG',
         name: { ru: 'Овощное ассорти', en: 'Grilled Vegetables', vi: 'Rau củ nướng', uz: 'Sabzavotli assorti' },
         desc: { ru: 'Запечённые на углях томаты, сладкий болгарский перец и баклажаны.', en: 'Charcoal-grilled tomatoes, bell peppers, and eggplants.', vi: 'Cà chua, ớt chuông và cà tím nướng than.', uz: 'Cho‘g‘da pishirilgan pomidor, bulg‘or qalampiri va baqlajon.' },
       },
       {
-        id: 105, categoryId: 'shashlik', price: 300, badge: true, available: true, icon: '🥩',
+        id: 105, categoryId: 'shashlik', price: 300, badge: true, available: true, sbisNom: '', icon: '🥩',
         photo: './photos/shashlik_beef.JPEG',
         name: { ru: 'Шашлык из говядины', en: 'Beef Shashlik', vi: 'Thịt bò nướng', uz: 'Mol go‘shti shashlik' },
         desc: { ru: 'Самое мягкое и отборное мясо. Готовится на углях с кусочками нежного курдюка.', en: 'Tender selected beef grilled on charcoal with fat tail.', vi: 'Thịt bò mềm nướng than kèm mỡ đuôi.', uz: 'Mayin dumba yog‘i bilan cho‘g‘da pishirilgan mol go‘shti.' },
       },
       {
-        id: 106, categoryId: 'shashlik', price: 250, badge: false, available: true, icon: '🍄',
+        id: 106, categoryId: 'shashlik', price: 250, badge: false, available: true, sbisNom: '', icon: '🍄',
         photo: './photos/mushrooms_grill.JPEG',
         name: { ru: 'Шампиньоны на мангале', en: 'Grilled Champignons', vi: 'Nấm nướng than', uz: 'Qo‘rada shampinion' },
         desc: { ru: 'Цельные сочные грибы, томлённые со специями и ароматным маслом.', en: 'Whole juicy mushrooms braised with spices and oil.', vi: 'Nấm tươi ướp gia vị và dầu thơm.', uz: 'Ziravor va xushbo‘y yog‘da pishirilgan qo‘ziqorin.' },
       },
       {
-        id: 107, categoryId: 'shashlik', price: 350, badge: true, available: true, icon: '🍖',
+        id: 107, categoryId: 'shashlik', price: 350, badge: true, available: true, sbisNom: '', icon: '🍖',
         photo: './photos/shashlik_lamb.JPEG',
         name: { ru: 'Шашлык из баранины', en: 'Lamb Shashlik', vi: 'Thịt cừu nướng', uz: 'Qo‘y go‘shti shashlik' },
         desc: { ru: 'Нежная баранина, приготовленная со специями и тонким ароматом дымка.', en: 'Tender lamb with spices and light smoky aroma.', vi: 'Thịt cừu nướng thơm mùi khói.', uz: 'Ziravor va tutun hidli yumshoq qo‘y go‘shti.' },
       },
       {
-        id: 108, categoryId: 'shashlik', price: 200, badge: false, available: true, icon: '🥔',
+        id: 108, categoryId: 'shashlik', price: 200, badge: false, available: true, sbisNom: '', icon: '🥔',
         photo: './photos/potato_kurdyuk.JPEG',
         name: { ru: 'Картофель с курдюком', en: 'Potatoes with Fat Tail', vi: 'Khoai tây nướng mỡ', uz: 'Dumbali kartoshka' },
         desc: { ru: 'Ломтики картофеля, запечённые на углях поочерёдно с кусочками курдюка.', en: 'Potato slices grilled alternately with fat tail.', vi: 'Khoai tây nướng xen kẽ mỡ đuôi.', uz: 'Dumba bilan navbatma-navbat cho‘g‘da pishirilgan kartoshka.' },
       },
       {
-        id: 201, categoryId: 'soups', price: 350, badge: false, available: true, icon: '🥣',
+        id: 201, categoryId: 'soups', price: 350, badge: false, available: true, sbisNom: '', icon: '🥣',
         photo: './photos/shurpa.JPEG',
         name: { ru: 'Шурпа из говядины', en: 'Beef Shurpa', vi: 'Súp bò Shurpa', uz: 'Mol go‘shtli sho‘rva' },
         desc: { ru: 'Ароматный мясной суп из говядины с традиционными овощами.', en: 'Aromatic beef soup with traditional vegetables.', vi: 'Súp bò thơm ngon với rau củ.', uz: 'An’anaviy sabzavotli mol go‘shti sho‘rvasi.' },
       },
       {
-        id: 202, categoryId: 'soups', price: 400, badge: true, available: true, icon: '🥣',
+        id: 202, categoryId: 'soups', price: 400, badge: true, available: true, sbisNom: '', icon: '🥣',
         photo: './photos/shurpa_lamb.JPEG',
         name: { ru: 'Шурпа из баранины', en: 'Lamb Shurpa', vi: 'Súp cừu Shurpa', uz: 'Qo‘y go‘shtli sho‘rva' },
         desc: { ru: 'Наваристый бульон из баранины со свежими овощами и зеленью.', en: 'Rich lamb broth with fresh vegetables and herbs.', vi: 'Nước dùng cừu đậm đà với rau thơm.', uz: 'Yangi sabzavot va ko‘katli qo‘y go‘shti sho‘rvasi.' },
       },
       {
-        id: 203, categoryId: 'soups', price: 350, badge: false, available: true, icon: '🥟',
+        id: 203, categoryId: 'soups', price: 350, badge: false, available: true, sbisNom: '', icon: '🥟',
         photo: './photos/chuchvara.JPEG',
         name: { ru: 'Чучвара (пельмени)', en: 'Chuchvara Dumpling Soup', vi: 'Súp hoành thánh', uz: 'Chuchvara' },
         desc: { ru: 'Домашние пельмени в густом говяжьем бульоне с овощами и зеленью.', en: 'Homemade dumplings in rich beef broth with herbs.', vi: 'Hoành thánh trong nước dùng bò đậm đà.', uz: 'Go‘shtli bulyon, sabzavot va ko‘katli chuchvara.' },
       },
       {
-        id: 204, categoryId: 'soups', price: 400, badge: true, available: true, icon: '🍜',
+        id: 204, categoryId: 'soups', price: 400, badge: true, available: true, sbisNom: '', icon: '🍜',
         photo: './photos/lagman.JPEG',
         name: { ru: 'Лагман уйгурский', en: 'Uyghur Lagman', vi: 'Lagman Uighur', uz: 'Uyg‘urcha lag‘mon' },
         desc: { ru: 'Густой ароматный суп с тянутой лапшой, нежными кусочками телёнка и овощами.', en: 'Thick noodle soup with tender veal and vegetables.', vi: 'Súp mì kéo tay với thịt bê và rau củ.', uz: 'Cho‘zma lag‘mon, buzoq go‘shti va sabzavotli sho‘rva.' },
       },
       {
-        id: 301, categoryId: 'mains', price: 550, badge: true, available: true, icon: '🍲',
+        id: 301, categoryId: 'mains', price: 550, badge: true, available: true, sbisNom: '', icon: '🍲',
         photo: './photos/kazan_kebab.JPEG',
         name: { ru: 'Казан-кебаб из говядины', en: 'Beef Kazan Kebab', vi: 'Kazan-kebab bò', uz: 'Mol go‘shtidan qozon-kabob' },
         desc: { ru: 'Нежная говядина с золотистым картофелем фри, свежими овощами, луком и зеленью.', en: 'Tender beef with golden fries, fresh vegetables, and herbs.', vi: 'Thịt bò mềm kèm khoai tây chiên và rau tươi.', uz: 'Fri kartoshkasi, sabzavot va ko‘katli qozon-kabob.' },
       },
       {
-        id: 302, categoryId: 'mains', price: 500, badge: false, available: true, icon: '🥟',
+        id: 302, categoryId: 'mains', price: 500, badge: false, available: true, sbisNom: '', icon: '🥟',
         photo: './photos/khinkali.JPEG',
         name: { ru: 'Хинкали', en: 'Khinkali', vi: 'Khinkali', uz: 'Xinkali' },
         desc: { ru: 'Сочные традиционные хинкали с ароматным бульоном внутри, рубленым мясом, зеленью и специями.', en: 'Juicy khinkali with broth, minced meat, and herbs.', vi: 'Khinkali nhân thịt băm và nước dùng.', uz: 'Ichida bulyoni bor an’anaviy xinkali.' },
         variants: [
-          { label: '4 шт. (порция)', price: 500, photo: './photos/khinkali.JPEG' },
-          { label: '1 шт.', price: 150, photo: './photos/khinkali_1.JPEG' },
+          { label: '4 шт. (порция)', price: 500, photo: './photos/khinkali.JPEG', sbisNom: '' },
+          { label: '1 шт.', price: 150, photo: './photos/khinkali_1.JPEG', sbisNom: '' },
         ],
       },
       {
-        id: 304, categoryId: 'mains', price: 400, badge: true, available: true, icon: '🥟',
+        id: 304, categoryId: 'mains', price: 400, badge: true, available: true, sbisNom: '', icon: '🥟',
         photo: './photos/manty.JPEG',
         name: { ru: 'Манты', en: 'Manti', vi: 'Manti', uz: 'Manti' },
         desc: { ru: 'Традиционные узбекские манты с рублёной телятиной, луком и ароматными специями.', en: 'Traditional Uzbek manti with minced veal and onions.', vi: 'Manti Uzbekistan nhân thịt bê và hành.', uz: 'Qiyma buzoq go‘shti va piyozli o‘zbek mantisi.' },
         variants: [
-          { label: '5 шт. (порция)', price: 400, photo: './photos/manty.JPEG' },
-          { label: '1 шт.', price: 100, photo: './photos/manty_1.JPEG' },
+          { label: '5 шт. (порция)', price: 400, photo: './photos/manty.JPEG', sbisNom: '' },
+          { label: '1 шт.', price: 100, photo: './photos/manty_1.JPEG', sbisNom: '' },
         ],
       },
       {
-        id: 306, categoryId: 'mains', price: 350, badge: true, available: true, icon: '🍛',
+        id: 306, categoryId: 'mains', price: 350, badge: true, available: true, sbisNom: '', icon: '🍛',
         photo: './photos/plov.JPEG',
         name: { ru: 'Плов', en: 'Plov', vi: 'Cơm Plov', uz: 'Osh' },
         desc: { ru: 'Классический праздничный плов с говядиной, рисом, сочной морковью и специями.', en: 'Classic festive plov with beef, rice, carrots, and spices.', vi: 'Cơm Plov truyền thống với thịt bò và cà rốt.', uz: 'Mol go‘shti, guruch va sabzili klassik osh.' },
       },
       {
-        id: 401, categoryId: 'salads', price: 170, badge: false, available: true, icon: '🍅',
+        id: 401, categoryId: 'salads', price: 170, badge: false, available: true, sbisNom: '', icon: '🍅',
         photo: './photos/shakarob.JPEG',
         name: { ru: 'Шакороб', en: 'Shakarob', vi: 'Salad Shakarob', uz: 'Shakarob' },
         desc: { ru: 'Свежие спелые помидоры, огурцы, тонко нарезанный лук и ароматная зелень.', en: 'Ripe tomatoes, cucumbers, thinly sliced onion, and herbs.', vi: 'Cà chua, dưa leo, hành thái mỏng và rau thơm.', uz: 'Pomidor, bodring, yupqa piyoz va ko‘kat.' },
       },
       {
-        id: 402, categoryId: 'salads', price: 190, badge: false, available: true, icon: '🌶️',
+        id: 402, categoryId: 'salads', price: 190, badge: false, available: true, sbisNom: '', icon: '🌶️',
         photo: './photos/achichuk.JPEG',
         name: { ru: 'Ачичук', en: 'Achichuk', vi: 'Salad Achichuk', uz: 'Achchiq-chuchuk' },
         desc: { ru: 'Пикантный салат из спелых томатов, сладкого лука и острого перца.', en: 'Spicy salad of ripe tomatoes, sweet onion, and chili.', vi: 'Salad cà chua, hành tây và ớt cay.', uz: 'Pomidor, shirin piyoz va achchiq qalampir salati.' },
       },
       {
-        id: 403, categoryId: 'salads', price: 380, badge: false, available: true, icon: '🥗',
+        id: 403, categoryId: 'salads', price: 380, badge: false, available: true, sbisNom: '', icon: '🥗',
         photo: './photos/choban.JPEG',
         name: { ru: 'Чобан-салат', en: 'Choban Salad', vi: 'Salad Choban', uz: 'Cho‘pon salati' },
         desc: { ru: 'Свежие овощи с острым перцем, красным луком, зеленью и национальным сыром «Чанах».', en: 'Fresh vegetables, chili, red onion, herbs, and Chanakh cheese.', vi: 'Rau tươi, ớt, hành tím và phô mai.', uz: 'Sabzavot, qalampir, ko‘kat va pishloqli salat.' },
       },
       {
-        id: 404, categoryId: 'salads', price: 450, badge: false, available: true, icon: '🫒',
+        id: 404, categoryId: 'salads', price: 450, badge: false, available: true, sbisNom: '', icon: '🫒',
         photo: './photos/greek_salad.JPEG',
         name: { ru: 'Греческий салат', en: 'Greek Salad', vi: 'Salad Hy Lạp', uz: 'Yunoncha salat' },
         desc: { ru: 'Свежие огурцы, томаты, салат айсберг, маслины, сыр фета и орегано.', en: 'Cucumbers, tomatoes, iceberg lettuce, olives, feta, and oregano.', vi: 'Dưa leo, cà chua, xà lách, ô liu và phô mai feta.', uz: 'Bodring, pomidor, aysberg, zaytun va fetali salat.' },
       },
       {
-        id: 501, categoryId: 'bread', price: 150, badge: true, available: true, icon: '🥟',
+        id: 501, categoryId: 'bread', price: 150, badge: true, available: true, sbisNom: '', icon: '🥟',
         photo: './photos/samsa.PNG',
         name: { ru: 'Самса в тандыре', en: 'Tandoor Samsa', vi: 'Samsa lò tandoor', uz: 'Tandir somsa' },
         desc: { ru: 'Традиционная самса с сочной начинкой из говядины.', en: 'Traditional samsa with juicy beef filling.', vi: 'Samsa nhân thịt bò nướng lò tandoor.', uz: 'Shirali mol go‘shtli an’anaviy tandir somsa.' },
       },
       {
-        id: 502, categoryId: 'bread', price: 60, badge: false, available: true, icon: '🫓',
+        id: 502, categoryId: 'bread', price: 60, badge: false, available: true, sbisNom: '', icon: '🫓',
         photo: './photos/lepeshka.JPEG',
         name: { ru: 'Лепёшка', en: 'Flatbread', vi: 'Bánh mì dẹt', uz: 'Non' },
         desc: { ru: 'Горячая лепёшка из тандыра.', en: 'Hot tandoor flatbread.', vi: 'Bánh mì dẹt nóng từ lò tandoor.', uz: 'Issiq tandir non.' },
         variants: [
-          { label: '1 шт.', price: 60, photo: './photos/lepeshka.JPEG' },
-          { label: '1/2', price: 30, photo: './photos/lepeshka_1_2.PNG' },
-          { label: '1/4', price: 20, photo: './photos/lepeshka_1_4.PNG' },
+          { label: '1 шт.', price: 60, photo: './photos/lepeshka.JPEG', sbisNom: '' },
+          { label: '1/2', price: 30, photo: './photos/lepeshka_1_2.PNG', sbisNom: '' },
+          { label: '1/4', price: 20, photo: './photos/lepeshka_1_4.PNG', sbisNom: '' },
         ],
       },
       {
-        id: 505, categoryId: 'bread', price: 30, badge: false, available: true, icon: '🥖',
+        id: 505, categoryId: 'bread', price: 30, badge: false, available: true, sbisNom: '', icon: '🥖',
         photo: './photos/kulcha.JPEG',
         name: { ru: 'Кульча (1 шт.)', en: 'Kulcha (1 pc)', vi: 'Bánh Kulcha', uz: 'Kulcha (1 dona)' },
         desc: { ru: 'Традиционная лепёшка-кульча.', en: 'Traditional kulcha bread.', vi: 'Bánh kulcha truyền thống.', uz: 'An’anaviy kulcha.' },
       },
-      { id: 601, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🫙', photo: './photos/sauce_house.PNG', name: { ru: 'Соус фирменный (80 мл)', en: 'House Sauce (80 ml)', vi: 'Sốt đặc biệt (80 ml)', uz: 'Maxsus sous (80 ml)' }, desc: { ru: 'Фирменный соус к мясу и самсе.', en: 'House sauce for meat and samsa.', vi: 'Sốt đặc biệt.', uz: 'Go‘sht va somsaga maxsus sous.' } },
-      { id: 602, categoryId: 'addons', price: 60, badge: false, available: true, icon: '🌶️', photo: './photos/pepper_hot.PNG', name: { ru: 'Перец острый (80 мл)', en: 'Hot Pepper (80 ml)', vi: 'Ớt cay (80 ml)', uz: 'Achchiq qalampir (80 ml)' }, desc: { ru: 'Острый перец к блюдам.', en: 'Hot chili pepper.', vi: 'Ớt cay.', uz: 'Achchiq qalampir.' } },
-      { id: 603, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🧅', photo: './photos/onion_fresh.PNG', name: { ru: 'Лук свежий (80 мл)', en: 'Fresh Onion (80 ml)', vi: 'Hành tươi (80 ml)', uz: 'Yangi piyoz (80 ml)' }, desc: { ru: 'Свежий нарезанный лук.', en: 'Fresh sliced onion.', vi: 'Hành tươi.', uz: 'Yangi to‘g‘ralgan piyoz.' } },
-      { id: 604, categoryId: 'addons', price: 70, badge: false, available: true, icon: '🫙', photo: './photos/adjika.PNG', name: { ru: 'Аджика (80 мл)', en: 'Adjika (80 ml)', vi: 'Sốt Adjika (80 ml)', uz: 'Adjika (80 ml)' }, desc: { ru: 'Пряная аджика.', en: 'Spicy adjika.', vi: 'Adjika.', uz: 'Achchiq adjika.' } },
-      { id: 605, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🧄', photo: './photos/sauce_garlic.PNG', name: { ru: 'Соус чесночный (80 мл)', en: 'Garlic Sauce (80 ml)', vi: 'Sốt tỏi (80 ml)', uz: 'Sarimsoqli sous (80 ml)' }, desc: { ru: 'Чесночный соус.', en: 'Garlic sauce.', vi: 'Sốt tỏi.', uz: 'Sarimsoqli sous.' } },
-      { id: 606, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🥛', photo: './photos/sour_cream.PNG', name: { ru: 'Сметана (80 мл)', en: 'Sour Cream (80 ml)', vi: 'Kem chua (80 ml)', uz: 'Smetana (80 ml)' }, desc: { ru: 'Свежая сметана.', en: 'Fresh sour cream.', vi: 'Kem chua.', uz: 'Smetana.' } },
-      { id: 607, categoryId: 'addons', price: 60, badge: false, available: true, icon: '🥣', photo: './photos/suzma.PNG', name: { ru: 'Сузьма (80 мл)', en: 'Suzma (80 ml)', vi: 'Sữa chua đặc (80 ml)', uz: 'Suzma (80 ml)' }, desc: { ru: 'Густая сузьма.', en: 'Thick suzma.', vi: 'Suzma.', uz: 'Quyuq suzma.' } },
-      { id: 608, categoryId: 'addons', price: 50, badge: false, available: true, icon: '🫘', photo: './photos/chickpeas.PNG', name: { ru: 'Нут (нохат) (80 мл)', en: 'Chickpeas (80 ml)', vi: 'Đậu gà (80 ml)', uz: 'No‘xat (80 ml)' }, desc: { ru: 'Отварной нут.', en: 'Boiled chickpeas.', vi: 'Đậu gà.', uz: 'Qaynatilgan no‘xat.' } },
-      { id: 701, categoryId: 'drinks', price: 50, badge: false, available: true, icon: '🫖', photo: '', name: { ru: 'Чай (чёрный / зелёный)', en: 'Tea (Black / Green)', vi: 'Trà (đen / xanh)', uz: 'Choy (qora / ko‘k)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
-      { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
+      { id: 601, categoryId: 'addons', price: 50, badge: false, available: true, sbisNom: '', icon: '🫙', photo: './photos/sauce_house.PNG', name: { ru: 'Соус фирменный (80 мл)', en: 'House Sauce (80 ml)', vi: 'Sốt đặc biệt (80 ml)', uz: 'Maxsus sous (80 ml)' }, desc: { ru: 'Фирменный соус к мясу и самсе.', en: 'House sauce for meat and samsa.', vi: 'Sốt đặc biệt.', uz: 'Go‘sht va somsaga maxsus sous.' } },
+      { id: 602, categoryId: 'addons', price: 60, badge: false, available: true, sbisNom: '', icon: '🌶️', photo: './photos/pepper_hot.PNG', name: { ru: 'Перец острый (80 мл)', en: 'Hot Pepper (80 ml)', vi: 'Ớt cay (80 ml)', uz: 'Achchiq qalampir (80 ml)' }, desc: { ru: 'Острый перец к блюдам.', en: 'Hot chili pepper.', vi: 'Ớt cay.', uz: 'Achchiq qalampir.' } },
+      { id: 603, categoryId: 'addons', price: 50, badge: false, available: true, sbisNom: '', icon: '🧅', photo: './photos/onion_fresh.PNG', name: { ru: 'Лук свежий (80 мл)', en: 'Fresh Onion (80 ml)', vi: 'Hành tươi (80 ml)', uz: 'Yangi piyoz (80 ml)' }, desc: { ru: 'Свежий нарезанный лук.', en: 'Fresh sliced onion.', vi: 'Hành tươi.', uz: 'Yangi to‘g‘ralgan piyoz.' } },
+      { id: 604, categoryId: 'addons', price: 70, badge: false, available: true, sbisNom: '', icon: '🫙', photo: './photos/adjika.PNG', name: { ru: 'Аджика (80 мл)', en: 'Adjika (80 ml)', vi: 'Sốt Adjika (80 ml)', uz: 'Adjika (80 ml)' }, desc: { ru: 'Пряная аджика.', en: 'Spicy adjika.', vi: 'Adjika.', uz: 'Achchiq adjika.' } },
+      { id: 605, categoryId: 'addons', price: 50, badge: false, available: true, sbisNom: '', icon: '🧄', photo: './photos/sauce_garlic.PNG', name: { ru: 'Соус чесночный (80 мл)', en: 'Garlic Sauce (80 ml)', vi: 'Sốt tỏi (80 ml)', uz: 'Sarimsoqli sous (80 ml)' }, desc: { ru: 'Чесночный соус.', en: 'Garlic sauce.', vi: 'Sốt tỏi.', uz: 'Sarimsoqli sous.' } },
+      { id: 606, categoryId: 'addons', price: 50, badge: false, available: true, sbisNom: '', icon: '🥛', photo: './photos/sour_cream.PNG', name: { ru: 'Сметана (80 мл)', en: 'Sour Cream (80 ml)', vi: 'Kem chua (80 ml)', uz: 'Smetana (80 ml)' }, desc: { ru: 'Свежая сметана.', en: 'Fresh sour cream.', vi: 'Kem chua.', uz: 'Smetana.' } },
+      { id: 607, categoryId: 'addons', price: 60, badge: false, available: true, sbisNom: '', icon: '🥣', photo: './photos/suzma.PNG', name: { ru: 'Сузьма (80 мл)', en: 'Suzma (80 ml)', vi: 'Sữa chua đặc (80 ml)', uz: 'Suzma (80 ml)' }, desc: { ru: 'Густая сузьма.', en: 'Thick suzma.', vi: 'Suzma.', uz: 'Quyuq suzma.' } },
+      { id: 608, categoryId: 'addons', price: 50, badge: false, available: true, sbisNom: '', icon: '🫘', photo: './photos/chickpeas.PNG', name: { ru: 'Нут (нохат) (80 мл)', en: 'Chickpeas (80 ml)', vi: 'Đậu gà (80 ml)', uz: 'No‘xat (80 ml)' }, desc: { ru: 'Отварной нут.', en: 'Boiled chickpeas.', vi: 'Đậu gà.', uz: 'Qaynatilgan no‘xat.' } },
+      { id: 701, categoryId: 'drinks', price: 50, badge: false, available: true, sbisNom: '', icon: '🫖', photo: '', name: { ru: 'Чай (чёрный / зелёный)', en: 'Tea (Black / Green)', vi: 'Trà (đen / xanh)', uz: 'Choy (qora / ko‘k)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
+      { id: 702, categoryId: 'drinks', price: 60, badge: false, available: true, sbisNom: '', icon: '☕', photo: '', name: { ru: 'Кофе (чёрный / 3 в 1)', en: 'Coffee (Black / 3-in-1)', vi: 'Cà phê (đen / 3-in-1)', uz: 'Kofe (qora / 3-in-1)' }, desc: { ru: 'Бесплатно при заказе любого блюда.', en: 'Free with any dish order.', vi: 'Miễn phí khi đặt món.', uz: 'Istalgan taomga bepul.' } },
       {
-        id: 703, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🥤', photo: '',
+        id: 703, categoryId: 'drinks', price: 120, badge: false, available: true, sbisNom: '', icon: '🥤', photo: '',
         name: { ru: 'Выберите напиток и объём', en: 'Choose drink and volume', vi: 'Chọn đồ uống và dung tích', uz: 'Ichimlik va hajmini tanlang' },
         desc: { ru: 'Кока-кола, Фанта, Пепси или RC-Кола.', en: 'Coca-Cola, Fanta, Pepsi, or RC Cola.', vi: 'Coca-Cola, Fanta, Pepsi hoặc RC Cola.', uz: 'Koka-kola, Fanta, Pepsi yoki RC-Kola.' },
         flavors: [
@@ -709,49 +907,64 @@
           { ru: 'RC-Кола', en: 'RC Cola', vi: 'RC Cola', uz: 'RC-Kola' },
         ],
         variants: [
-          { label: '0.33 л', price: 120 },
-          { label: '0.5 л', price: 140 },
-          { label: '1.0 л', price: 160 },
+          { label: '0.33 л', price: 120, sbisNom: '' },
+          { label: '0.5 л', price: 140, sbisNom: '' },
+          { label: '1.0 л', price: 160, sbisNom: '' },
         ],
+        // Артикулы СБИС по комбинации "индекс_вкуса_индекс_объёма"
+        sbisNomMap: {
+          '0_0': '', // Кока-кола 0.33 л
+          '0_1': '', // Кока-кола 0.5 л
+          '0_2': '', // Кока-кола 1.0 л
+          '1_0': '', // Фанта 0.33 л
+          '1_1': '', // Фанта 0.5 л
+          '1_2': '', // Фанта 1.0 л
+          '2_0': '', // Пепси 0.33 л
+          '2_1': '', // Пепси 0.5 л
+          '2_2': '', // Пепси 1.0 л
+          '3_0': '', // RC-Кола 0.33 л
+          '3_1': '', // RC-Кола 0.5 л
+          '3_2': '', // RC-Кола 1.0 л
+        },
       },
       {
-        id: 706, categoryId: 'drinks', price: 80, badge: false, available: true, icon: '🧊', photo: '',
+        id: 706, categoryId: 'drinks', price: 80, badge: false, available: true, sbisNom: '', icon: '🧊', photo: '',
         name: { ru: 'Липтон', en: 'Lipton', vi: 'Lipton', uz: 'Lipton' },
         desc: { ru: 'Холодный чай.', en: 'Iced tea.', vi: 'Trà lạnh.', uz: 'Muzli choy.' },
         variants: [
-          { label: '0.33 л', price: 80 },
-          { label: '0.5 л', price: 120 },
-          { label: '1.0 л', price: 150 },
+          { label: '0.33 л', price: 80, sbisNom: '' },
+          { label: '0.5 л', price: 120, sbisNom: '' },
+          { label: '1.0 л', price: 150, sbisNom: '' },
         ],
       },
       {
-        id: 709, categoryId: 'drinks', price: 70, badge: false, available: true, icon: '💧', photo: '',
+        id: 709, categoryId: 'drinks', price: 70, badge: false, available: true, sbisNom: '', icon: '💧', photo: '',
         name: { ru: 'Аква Минерале', en: 'Aqua Minerale', vi: 'Aqua Minerale', uz: 'Aqua Minerale' },
         desc: { ru: 'Минеральная вода.', en: 'Mineral water.', vi: 'Nước khoáng.', uz: 'Mineral suv.' },
         variants: [
-          { label: '0.5 л', price: 70 },
-          { label: '1.0 л', price: 90 },
+          { label: '0.5 л', price: 70, sbisNom: '' },
+          { label: '1.0 л', price: 90, sbisNom: '' },
         ],
       },
       {
-        id: 711, categoryId: 'drinks', price: 100, badge: false, available: true, icon: '⚡', photo: '',
+        id: 711, categoryId: 'drinks', price: 100, badge: false, available: true, sbisNom: '', icon: '⚡', photo: '',
         name: { ru: 'Энергетик', en: 'Energy Drink', vi: 'Nước tăng lực', uz: 'Energetik' },
         desc: { ru: 'Энергетический напиток.', en: 'Energy drink.', vi: 'Nước tăng lực.', uz: 'Energetik ichimlik.' },
         variants: [
-          { label: '0.33 л', price: 100 },
-          { label: '0.5 л', price: 150 },
+          { label: '0.33 л', price: 100, sbisNom: '' },
+          { label: '0.5 л', price: 150, sbisNom: '' },
         ],
       },
       {
-        id: 713, categoryId: 'drinks', price: 70, badge: false, available: true, icon: '🥤', photo: '',
+        id: 713, categoryId: 'drinks', price: 70, badge: false, available: true, sbisNom: '', icon: '🥤', photo: '',
         name: { ru: 'Компот', en: 'Compote', vi: 'Kompot', uz: 'Kompot' },
         desc: { ru: 'Домашний компот.', en: 'Homemade compote.', vi: 'Kompot.', uz: 'Kompot.' },
         variants: [
-          { label: '0.25 л', price: 70 },
-          { label: '1.0 л', price: 250 },
+          { label: '0.25 л', price: 70, sbisNom: '' },
+          { label: '1.0 л', price: 250, sbisNom: '' },
         ],
       },
-      { id: 715, categoryId: 'drinks', price: 120, badge: false, available: true, icon: '🍹', photo: '', name: { ru: 'Мохито 0.45 л', en: 'Mojito 0.45L', vi: 'Mojito 0.45L', uz: 'Moxito 0.45L' }, desc: { ru: 'Освежающий мохито.', en: 'Refreshing mojito.', vi: 'Mojito.', uz: 'Moxito.' } },
+      { id: 715, categoryId: 'drinks', price: 120, badge: false, available: true, sbisNom: '', icon: '🍹', photo: '', name: { ru: 'Мохито 0.45 л', en: 'Mojito 0.45L', vi: 'Mojito 0.45L', uz: 'Moxito 0.45L' }, desc: { ru: 'Освежающий мохито.', en: 'Refreshing mojito.', vi: 'Mojito.', uz: 'Moxito.' } },
     ];
 
     const STORAGE_KEY_LANG = 'samsakhona_lang_v1';
@@ -765,6 +978,9 @@
     let cutleryQty = 0;
     let expandedItems = {};
     let currentOrderNumber = '';
+    let deliveryType = 'delivery';
+    let paymentMethod = 'cash';
+    let isSubmittingOrder = false;
 
     function parseCartKey(key) {
       const [idStr, vStr, fStr] = String(key).split('__');
@@ -892,6 +1108,20 @@
       document.getElementById('ui-max-btn').textContent = t('maxBtn');
       document.getElementById('ui-call-btn').textContent = t('callBtn');
       document.getElementById('ui-clear-cart-btn').textContent = t('clearCart');
+      document.getElementById('ui-delivery-btn').textContent = t('deliveryBtn');
+      document.getElementById('ui-pickup-btn').textContent = t('pickupBtn');
+      document.getElementById('order-name').placeholder = t('namePlaceholder');
+      document.getElementById('order-phone').placeholder = t('phonePlaceholder');
+      document.getElementById('order-address').placeholder = t('addressPlaceholder');
+      document.getElementById('ui-pay-cash').textContent = t('payCash');
+      document.getElementById('ui-pay-card').textContent = t('payCard');
+      document.getElementById('order-comment').placeholder = t('commentPlaceholder');
+      document.getElementById('ui-submit-sbis-btn').textContent = isSubmittingOrder ? t('submittingSbisBtn') : t('submitSbisBtn');
+      document.getElementById('ui-or-manual-label').textContent = t('orManualLabel');
+      document.getElementById('ui-success-title').textContent = t('successTitle');
+      document.getElementById('ui-success-desc').textContent = t('successDesc');
+      document.getElementById('ui-success-number-label').textContent = t('successNumberLabel');
+      document.getElementById('ui-success-close-btn').textContent = t('successCloseBtn');
       renderCutleryUI();
       renderOrderNumberBadge();
     }
@@ -1262,6 +1492,17 @@
           : 'Приборы и сервировка: не нужны'
       );
       lines.push(`Итого: ${total} ₽`);
+
+      const nameVal = (document.getElementById('order-name')?.value || '').trim();
+      const phoneVal = (document.getElementById('order-phone')?.value || '').trim();
+      const addressVal = (document.getElementById('order-address')?.value || '').trim();
+      const commentVal = (document.getElementById('order-comment')?.value || '').trim();
+      lines.push(deliveryType === 'pickup' ? 'Получение: Самовывоз' : `Получение: Доставка${addressVal ? ' — ' + addressVal : ''}`);
+      lines.push(`Оплата: ${paymentMethod === 'card' ? 'Картой при получении' : 'Наличными'}`);
+      if (nameVal) lines.push(`Имя: ${nameVal}`);
+      if (phoneVal) lines.push(`Телефон: ${phoneVal}`);
+      if (commentVal) lines.push(`Комментарий: ${commentVal}`);
+
       return lines.join('\n');
     }
 
@@ -1283,8 +1524,179 @@
       updateWhatsAppLink();
     }
 
+    function getItemSbisNom(item, variantIndex = 0, flavorIndex = 0) {
+      if (item.sbisNomMap && item.sbisNomMap[`${flavorIndex}_${variantIndex}`]) {
+        return String(item.sbisNomMap[`${flavorIndex}_${variantIndex}`]).trim();
+      }
+      if (Array.isArray(item.variants) && item.variants[variantIndex] && item.variants[variantIndex].sbisNom) {
+        return String(item.variants[variantIndex].sbisNom).trim();
+      }
+      return String(item.sbisNom || '').trim();
+    }
+
+    function setDeliveryType(type) {
+      deliveryType = type === 'pickup' ? 'pickup' : 'delivery';
+      const btnDelivery = document.getElementById('btn-delivery');
+      const btnPickup = document.getElementById('btn-pickup');
+      const addrWrap = document.getElementById('order-address-wrap');
+
+      if (deliveryType === 'delivery') {
+        btnDelivery.className = 'py-2 rounded-lg text-xs font-bold transition bg-ink text-gold shadow-xs';
+        btnPickup.className = 'py-2 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
+        addrWrap.classList.remove('hidden');
+      } else {
+        btnPickup.className = 'py-2 rounded-lg text-xs font-bold transition bg-ink text-gold shadow-xs';
+        btnDelivery.className = 'py-2 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
+        addrWrap.classList.add('hidden');
+      }
+      hideOrderError();
+      updateWhatsAppLink();
+    }
+
+    function setPaymentMethod(method) {
+      paymentMethod = method === 'card' ? 'card' : 'cash';
+      const btnCash = document.getElementById('btn-pay-cash');
+      const btnCard = document.getElementById('btn-pay-card');
+
+      if (paymentMethod === 'cash') {
+        btnCash.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-ink text-gold border-gold';
+        btnCard.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-cream text-ink border-bordergold hover:border-gold';
+      } else {
+        btnCard.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-ink text-gold border-gold';
+        btnCash.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-cream text-ink border-bordergold hover:border-gold';
+      }
+      updateWhatsAppLink();
+    }
+
+    function showOrderError(msg) {
+      const box = document.getElementById('order-error-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideOrderError() {
+      const box = document.getElementById('order-error-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function showOrderSuccess(orderId) {
+      document.getElementById('cart-main-view').classList.add('hidden');
+      document.getElementById('order-success-view').classList.remove('hidden');
+      document.getElementById('order-success-number').textContent = orderId || ensureOrderNumber();
+    }
+
+    function closeOrderSuccess() {
+      document.getElementById('order-success-view').classList.add('hidden');
+      document.getElementById('cart-main-view').classList.remove('hidden');
+      closeCartModal();
+    }
+
+    async function submitOrderToSbis() {
+      if (isSubmittingOrder) return;
+      hideOrderError();
+
+      const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+      if (entries.length === 0) return;
+
+      if (!SBIS_PROXY_URL || !SBIS_PROXY_URL.trim()) {
+        showOrderError(t('errProxyMissing'));
+        return;
+      }
+
+      const customerName = (document.getElementById('order-name').value || '').trim();
+      const customerPhone = (document.getElementById('order-phone').value || '').trim();
+      const address = (document.getElementById('order-address').value || '').trim();
+      const comment = (document.getElementById('order-comment').value || '').trim();
+
+      if (customerPhone.replace(/\D/g, '').length < 10) {
+        showOrderError(t('errPhoneRequired'));
+        document.getElementById('order-phone').focus();
+        return;
+      }
+      if (deliveryType === 'delivery' && !address) {
+        showOrderError(t('errAddressRequired'));
+        document.getElementById('order-address').focus();
+        return;
+      }
+
+      const hasMainOrder = hasMainOrderInCart();
+      const itemsPayload = entries.map(([key, qty]) => {
+        const { id, variantIndex, flavorIndex } = parseCartKey(key);
+        const item = menuItems.find(i => i.id === id);
+        if (!item) return null;
+        const { variant } = getItemVariant(item, variantIndex);
+        const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
+        const ruFlavor = Array.isArray(item.flavors) && item.flavors[flavorIndex] ? item.flavors[flavorIndex].ru : '';
+        const fullName = [
+          ruFlavor || item.name.ru,
+          variant.label ? `(${variant.label})` : '',
+        ].filter(Boolean).join(' ');
+
+        return {
+          id: item.id,
+          name: item.name.ru,
+          fullName,
+          qty,
+          unitPrice,
+          sbisNom: getItemSbisNom(item, variantIndex, flavorIndex),
+        };
+      }).filter(Boolean);
+
+      const payload = {
+        orderNumber: ensureOrderNumber(),
+        customerName,
+        customerPhone,
+        deliveryType,
+        address: deliveryType === 'delivery' ? address : '',
+        paymentMethod,
+        comment,
+        cutleryQty,
+        items: itemsPayload,
+      };
+
+      const btn = document.getElementById('submit-sbis-btn');
+      const btnText = document.getElementById('ui-submit-sbis-btn');
+      isSubmittingOrder = true;
+      btn.disabled = true;
+      btnText.textContent = t('submittingSbisBtn');
+
+      try {
+        const endpoint = SBIS_PROXY_URL.replace(/\/+$/, '') + '/order';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.success) {
+          showOrderError(data.error || t('errNetwork'));
+          return;
+        }
+
+        const confirmedNumber = data.orderId || payload.orderNumber;
+        cart = {};
+        cutleryQty = 0;
+        currentOrderNumber = '';
+        renderCutleryUI();
+        updateCartUI();
+        renderMenu();
+        showOrderSuccess(confirmedNumber);
+      } catch (err) {
+        showOrderError(t('errNetwork'));
+      } finally {
+        isSubmittingOrder = false;
+        btn.disabled = false;
+        btnText.textContent = t('submitSbisBtn');
+      }
+    }
+
     function openCartModal() {
       ensureOrderNumber();
+      hideOrderError();
+      document.getElementById('order-success-view').classList.add('hidden');
+      document.getElementById('cart-main-view').classList.remove('hidden');
       renderCutleryUI();
       renderCartModalItems();
       renderOrderNumberBadge();
