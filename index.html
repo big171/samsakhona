@@ -337,6 +337,7 @@
 
           <!-- ФОРМА ОФОРМЛЕНИЯ В СБИС -->
           <div class="bg-cream/60 border border-bordergold rounded-2xl p-3.5 space-y-2.5">
+            <div id="delivery-hours-banner" class="hidden text-xs font-bold rounded-xl px-3 py-2 bg-amber-100 text-amber-950 border border-amber-300"></div>
             <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
               <button
                 type="button"
@@ -581,6 +582,10 @@
     const WHATSAPP_PHONE = '79611232828';
     const MAX_URL = 'https://max.ru/';
     const MAX_CUTLERY_QTY = 20;
+    const DELIVERY_OPEN_MINUTES = 10 * 60;      // 10:00
+    const DELIVERY_CLOSE_MINUTES = 19 * 60 + 30; // 19:30
+    const PICKUP_OPEN_MINUTES = 9 * 60;          // 09:00
+    const PICKUP_CLOSE_MINUTES = 20 * 60;        // 20:00
     const FREE_WITH_DISH_IDS = new Set([701, 702]); // Чай и кофе
     const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']); // Не активируют акцию
     const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]); // Лепёшки и кульча не активируют акцию
@@ -1069,6 +1074,41 @@
       updateWhatsAppLink();
     }
 
+    function getCurrentMinutes() {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function isDeliveryOpenNow() {
+      const minutes = getCurrentMinutes();
+      return minutes >= DELIVERY_OPEN_MINUTES && minutes <= DELIVERY_CLOSE_MINUTES;
+    }
+
+    function isPickupOpenNow() {
+      const minutes = getCurrentMinutes();
+      return minutes >= PICKUP_OPEN_MINUTES && minutes <= PICKUP_CLOSE_MINUTES;
+    }
+
+    function updateDeliveryHoursBanner() {
+      const banner = document.getElementById('delivery-hours-banner');
+      const submitBtn = document.getElementById('sbis-submit-btn');
+      if (!banner || !submitBtn) return;
+
+      const openNow = isPickupMode ? isPickupOpenNow() : isDeliveryOpenNow();
+      const blockSubmit = !openNow;
+
+      if (blockSubmit) {
+        banner.textContent = isPickupMode
+          ? 'Сейчас приём заказов на самовывоз закрыт (работаем с 09:00 до 20:00). Вы можете позвонить в кафе.'
+          : 'Сейчас приём заказов на доставку закрыт (работаем с 10:00 до 19:30). Вы можете проверить самовывоз (09:00–20:00) или позвонить в кафе.';
+        banner.classList.remove('hidden');
+        submitBtn.disabled = true;
+      } else {
+        banner.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    }
+
     function setDeliveryMode(pickup) {
       isPickupMode = pickup;
       const dBtn = document.getElementById('delivery-mode-btn');
@@ -1086,6 +1126,7 @@
         if (citySelect) citySelect.classList.remove('hidden');
         addrInput.classList.remove('hidden');
       }
+      updateDeliveryHoursBanner();
     }
 
     function setPaymentMethod(method) {
@@ -1313,6 +1354,16 @@
 
       if (!phone || phone.replace(/\D/g, '').length < 10) {
         showSbisStatus('Введите корректный номер телефона.', true);
+        return;
+      }
+      if (!isPickupMode && !isDeliveryOpenNow()) {
+        updateDeliveryHoursBanner();
+        showSbisStatus('Приём заказов на доставку работает с 10:00 до 19:30.', true);
+        return;
+      }
+      if (isPickupMode && !isPickupOpenNow()) {
+        updateDeliveryHoursBanner();
+        showSbisStatus('Приём заказов на самовывоз работает с 09:00 до 20:00.', true);
         return;
       }
       if (!isPickupMode && !address) {
@@ -1832,6 +1883,7 @@
       renderOrderNumberBadge();
       updateWhatsAppLink();
       document.getElementById('sbis-order-status').classList.add('hidden');
+      updateDeliveryHoursBanner();
       const modal = document.getElementById('cart-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
