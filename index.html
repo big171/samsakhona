@@ -1683,13 +1683,15 @@
         const isFreeDrink = FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder;
 
         const mediaSrc = activeVar.photo || item.photo;
-        const mediaHtml = mediaSrc
+        const versionedSrc = mediaSrc
+          ? `${mediaSrc}${mediaSrc.includes('?') ? '&' : '?'}v=24`
+          : '';
+        const mediaHtml = versionedSrc
           ? `
             <div class="w-full h-full relative select-none media-protected" oncontextmenu="return false;">
               <img
-                src="${mediaSrc}"
+                src="${versionedSrc}"
                 alt="${name}"
-                loading="lazy"
                 draggable="false"
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                 class="w-full h-full object-cover pointer-events-none select-none media-protected"
