@@ -13,29 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- ОКНО УСПЕШНОГО ЗАКАЗА -->
-  <div id="order-success-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
-    <div class="bg-surface w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-2 border-gold animate-fade-up space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-full bg-green-100 border-2 border-green-500 flex items-center justify-center text-3xl">
-        ✓
-      </div>
-      <div class="space-y-1">
-        <h3 class="font-serif text-2xl font-extrabold text-ink">Заказ отправлен!</h3>
-        <p id="success-order-number" class="text-sm font-extrabold text-gold-dark"></p>
-      </div>
-      <p class="text-xs sm:text-sm text-muted leading-relaxed">
-        Ваш заказ уже поступил в кафе «Самсахона №1». Скоро начнём готовить!
-      </p>
-      <button
-        type="button"
-        onclick="closeSuccessModal()"
-        class="w-full px-4 py-3.5 rounded-2xl bg-ink text-gold text-sm font-extrabold hover:opacity-90 transition border border-gold/40"
-      >
-        Вернуться в меню
-      </button>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       theme: {
@@ -293,6 +270,24 @@
     </p>
   </footer>
 
+  <!-- ПЛАВАЮЩАЯ ПАНЕЛЬ СТАТУСА АКТИВНОГО ЗАКАЗА -->
+  <div id="active-order-bar" class="fixed bottom-4 left-4 right-4 z-40 max-w-lg mx-auto hidden transition-all">
+    <button
+      type="button"
+      onclick="openOrderStatusModal()"
+      class="w-full bg-surface text-ink border-2 border-gold rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3 hover:bg-cream active:scale-[0.99] transition"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="active-order-dot" class="w-3 h-3 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+        <div class="text-left min-w-0">
+          <div id="active-order-bar-title" class="text-xs font-extrabold text-ink truncate">Заказ № ...</div>
+          <div id="active-order-bar-status" class="text-[11px] font-bold text-gold-dark truncate">Отправлен в кафе</div>
+        </div>
+      </div>
+      <span class="text-xs font-extrabold text-ink bg-gold-soft px-2.5 py-1 rounded-lg border border-gold/40 shrink-0">Статус ›</span>
+    </button>
+  </div>
+
   <!-- ПЛАВАЮЩАЯ ПАНЕЛЬ КОРЗИНЫ -->
   <div id="cart-bar" class="fixed bottom-4 left-4 right-4 z-40 max-w-lg mx-auto hidden">
     <button
@@ -447,6 +442,101 @@
         >
           <span id="ui-clear-cart-btn">Очистить корзину</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО УСПЕШНОГО ЗАКАЗА -->
+  <div id="order-success-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+    <div class="bg-surface w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-2 border-gold animate-fade-up space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-green-100 border-2 border-green-500 flex items-center justify-center text-3xl text-green-700">
+        ✓
+      </div>
+      <div class="space-y-1">
+        <h3 class="font-serif text-2xl font-extrabold text-ink">Заказ отправлен!</h3>
+        <p id="success-order-number" class="text-sm font-extrabold text-gold-dark"></p>
+      </div>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">
+        Ваш заказ уже поступил в кафе «Самсахона №1». Вы можете отслеживать его статус прямо на сайте.
+      </p>
+      <div class="space-y-2">
+        <button
+          type="button"
+          onclick="closeSuccessModal(); openOrderStatusModal();"
+          class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-sm"
+        >
+          Посмотреть статус заказа
+        </button>
+        <button
+          type="button"
+          onclick="closeSuccessModal()"
+          class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-bold hover:opacity-90 transition border border-gold/40"
+        >
+          Вернуться в меню
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ОКНО СТАТУСА АКТИВНОГО ЗАКАЗА -->
+  <div id="order-status-modal" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-surface w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-gold animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl gap-2">
+        <div class="min-w-0">
+          <h3 class="font-serif text-xl font-extrabold text-gold">Статус заказа</h3>
+          <div id="status-modal-order-no" class="text-xs font-bold text-cream/85 mt-0.5"></div>
+        </div>
+        <button type="button" onclick="closeOrderStatusModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="bg-cream/80 border border-bordergold rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-muted">Текущий статус</span>
+            <span id="status-modal-updated" class="text-[11px] text-muted"></span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="status-modal-dot" class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="status-modal-label" class="text-base font-extrabold text-ink">Отправлен в кафе</span>
+          </div>
+          <div id="status-modal-delivery" class="text-xs text-muted pt-1 border-t border-bordergold/60"></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-muted">Состав заказа</div>
+          <div id="status-modal-items" class="bg-surface border border-bordergold rounded-2xl px-3.5 py-2 divide-y divide-bordergold/60"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-base font-extrabold text-ink px-1">
+          <span>Итого</span>
+          <span id="status-modal-total" class="text-gold-dark">0 ₽</span>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-bordergold bg-cream rounded-b-3xl space-y-2">
+        <button
+          id="status-refresh-btn"
+          type="button"
+          onclick="refreshActiveOrderStatus(true)"
+          class="w-full px-4 py-3 rounded-2xl bg-ink text-gold text-sm font-extrabold hover:opacity-90 transition border border-gold/40 disabled:opacity-60"
+        >
+          Обновить статус
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <a
+            href="tel:+79611232828"
+            class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-ink text-xs font-extrabold hover:border-gold transition text-center"
+          >
+            Позвонить в кафе
+          </a>
+          <button
+            type="button"
+            onclick="dismissActiveOrder()"
+            class="px-3 py-2.5 rounded-xl bg-surface border border-bordergold text-muted text-xs font-bold hover:text-ink hover:border-gold transition text-center"
+          >
+            Скрыть заказ
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -835,6 +925,10 @@
     ];
 
     const STORAGE_KEY_LANG = 'samsakhona_lang_v1';
+    const STORAGE_KEY_ACTIVE_ORDER = 'samsakhona_active_order_v1';
+    const ACTIVE_ORDER_TTL_MS = 12 * 60 * 60 * 1000; // 12 часов
+    let activeOrder = null;
+    let statusPollTimer = null;
     let currentLang = loadLang();
     let menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
     let activeCategoryId = 'all';
@@ -878,16 +972,7 @@
     }
 
     function generateOrderNumber() {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const datePart = `${pad(now.getDate())}${pad(now.getMonth() + 1)}`;
-      const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}`;
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let rand = '';
-      for (let i = 0; i < 2; i++) {
-        rand += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return `S1-${datePart}-${timePart}-${rand}`;
+      return String(Math.floor(1000 + Math.random() * 9000));
     }
 
     function ensureOrderNumber() {
@@ -987,6 +1072,166 @@
       modal.classList.remove('flex');
     }
 
+    function loadActiveOrder() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_ORDER);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.orderNumber) return null;
+        if (parsed.createdAt && Date.now() - parsed.createdAt > ACTIVE_ORDER_TTL_MS) {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER);
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveActiveOrder(orderObj) {
+      activeOrder = orderObj;
+      try {
+        if (orderObj) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE_ORDER, JSON.stringify(orderObj));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER);
+        }
+      } catch (e) {}
+      renderActiveOrderUI();
+    }
+
+    function getStatusDotClass(color, isFinal) {
+      const pulse = isFinal ? '' : ' animate-pulse';
+      if (color === 'green') return 'bg-green-500';
+      if (color === 'red') return 'bg-red-500';
+      if (color === 'blue') return 'bg-blue-500' + pulse;
+      return 'bg-amber-500' + pulse;
+    }
+
+    function formatTimeHHMM(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderActiveOrderUI() {
+      const bar = document.getElementById('active-order-bar');
+      if (!bar) return;
+
+      if (!activeOrder) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const { count } = getCartTotals();
+      bar.style.bottom = count > 0 ? '5.25rem' : '1rem';
+      bar.classList.remove('hidden');
+
+      document.getElementById('active-order-bar-title').textContent = `Заказ № ${activeOrder.orderNumber}`;
+      document.getElementById('active-order-bar-status').textContent = activeOrder.statusLabel || 'Отправлен в кафе';
+      document.getElementById('active-order-dot').className =
+        `w-3 h-3 rounded-full shrink-0 ${getStatusDotClass(activeOrder.statusColor, activeOrder.isFinal)}`;
+
+      // Также обновляем содержимое модального окна, если оно открыто
+      document.getElementById('status-modal-order-no').textContent = `Номер заказа: ${activeOrder.orderNumber}`;
+      document.getElementById('status-modal-label').textContent = activeOrder.statusLabel || 'Отправлен в кафе';
+      document.getElementById('status-modal-dot').className =
+        `w-3.5 h-3.5 rounded-full shrink-0 ${getStatusDotClass(activeOrder.statusColor, activeOrder.isFinal)}`;
+      document.getElementById('status-modal-updated').textContent = activeOrder.updatedAt
+        ? `обновлено в ${formatTimeHHMM(activeOrder.updatedAt)}`
+        : '';
+
+      const deliveryInfo = activeOrder.deliveryType === 'pickup'
+        ? 'Самовывоз: г. Балабаново, ул. 50 лет Октября, д. 7'
+        : `Доставка: ${activeOrder.address || 'уточняется'}`;
+      document.getElementById('status-modal-delivery').textContent = deliveryInfo;
+      document.getElementById('status-modal-total').textContent = `${activeOrder.total || 0} ₽`;
+
+      const itemsBox = document.getElementById('status-modal-items');
+      const list = Array.isArray(activeOrder.items) ? activeOrder.items : [];
+      itemsBox.innerHTML = list.map(i => {
+        const lineSum = i.unitPrice === 0 ? 'Бесплатно' : `${i.unitPrice * i.qty} ₽`;
+        return `
+          <div class="py-2 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-ink">${i.fullName} × ${i.qty}</span>
+            <span class="font-bold text-muted shrink-0">${lineSum}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openOrderStatusModal() {
+      if (!activeOrder) return;
+      renderActiveOrderUI();
+      const modal = document.getElementById('order-status-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshActiveOrderStatus(false);
+    }
+
+    function closeOrderStatusModal() {
+      const modal = document.getElementById('order-status-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function dismissActiveOrder() {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      }
+      saveActiveOrder(null);
+      closeOrderStatusModal();
+    }
+
+    async function refreshActiveOrderStatus(manual = false) {
+      if (!activeOrder || !activeOrder.saleKey) {
+        if (manual) showToast('Статус обновляется в кафе');
+        return;
+      }
+      const btn = document.getElementById('status-refresh-btn');
+      if (btn && manual) {
+        btn.disabled = true;
+        btn.textContent = 'Обновляем...';
+      }
+      try {
+        const res = await fetch(`${SBIS_WORKER_URL}/order-status?saleKey=${encodeURIComponent(activeOrder.saleKey)}`);
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.statusLabel) {
+          activeOrder.statusLabel = data.statusLabel;
+          activeOrder.statusColor = data.statusColor || 'amber';
+          activeOrder.isFinal = Boolean(data.isFinal);
+          activeOrder.updatedAt = Date.now();
+          saveActiveOrder(activeOrder);
+          if (manual) showToast(`Статус: ${data.statusLabel}`);
+          if (activeOrder.isFinal && statusPollTimer) {
+            clearInterval(statusPollTimer);
+            statusPollTimer = null;
+          }
+        } else if (manual) {
+          showToast('Не удалось обновить статус');
+        }
+      } catch (e) {
+        if (manual) showToast('Ошибка соединения');
+      } finally {
+        if (btn && manual) {
+          btn.disabled = false;
+          btn.textContent = 'Обновить статус';
+        }
+      }
+    }
+
+    function startOrderStatusPolling() {
+      if (statusPollTimer) clearInterval(statusPollTimer);
+      if (!activeOrder || activeOrder.isFinal || !activeOrder.saleKey) return;
+      statusPollTimer = setInterval(() => {
+        if (!document.hidden && activeOrder && !activeOrder.isFinal) {
+          refreshActiveOrderStatus(false);
+        }
+      }, 30000);
+    }
+
     async function submitSbisOrder() {
       const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
       if (entries.length === 0) {
@@ -1058,6 +1303,20 @@
           throw new Error(errMsg || `Ошибка сервера (${res.status})`);
         }
         const sentOrderNo = ensureOrderNumber();
+        const { sum: sentTotal } = getCartTotals();
+        saveActiveOrder({
+          orderNumber: sentOrderNo,
+          saleKey: data.saleKey || data.orderId || '',
+          total: sentTotal,
+          deliveryType: isPickupMode ? 'pickup' : 'delivery',
+          address: isPickupMode ? '' : address,
+          items: items.map(i => ({ fullName: i.fullName, qty: i.qty, unitPrice: i.unitPrice })),
+          createdAt: Date.now(),
+          statusLabel: 'Принят в обработку',
+          statusColor: 'amber',
+          isFinal: false,
+          updatedAt: Date.now(),
+        });
         cart = {};
         cutleryQty = 0;
         currentOrderNumber = '';
@@ -1066,6 +1325,7 @@
         renderMenu();
         closeCartModal();
         openSuccessModal(sentOrderNo);
+        startOrderStatusPolling();
       } catch (err) {
         showSbisStatus(`Не удалось отправить автоматически: ${err.message}. Вы можете отправить заказ через WhatsApp или звонок ниже.`, true);
       } finally {
@@ -1487,6 +1747,7 @@
       document.getElementById('cart-total-sum').textContent = `${sum} ₽`;
       document.getElementById('modal-total-sum').textContent = `${sum} ₽`;
       document.getElementById('cart-bar').classList.toggle('hidden', count === 0);
+      renderActiveOrderUI();
       renderOrderNumberBadge();
       updateWhatsAppLink();
     }
@@ -1613,11 +1874,21 @@
       if (e.target.id === 'cart-modal') closeCartModal();
     });
 
+    document.getElementById('order-status-modal').addEventListener('click', e => {
+      if (e.target.id === 'order-status-modal') closeOrderStatusModal();
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      activeOrder = loadActiveOrder();
       applyTranslations();
       renderCategories();
       renderMenu();
       updateCartUI();
+      renderActiveOrderUI();
+      if (activeOrder && !activeOrder.isFinal) {
+        refreshActiveOrderStatus(false);
+        startOrderStatusPolling();
+      }
     });
   </script>
 </body>
