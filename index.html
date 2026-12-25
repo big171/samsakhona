@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Самсахона №1 — Меню (RU / EN / VI / UZ)</title>
-  <link rel="icon" type="image/png" href="./logo.PNG?v=26" />
-  <link rel="apple-touch-icon" href="./logo.PNG?v=26" />
+  <link rel="icon" type="image/png" href="./logo.PNG?v=25" />
+  <link rel="apple-touch-icon" href="./logo.PNG?v=25" />
 
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -38,8 +38,8 @@
 
   <style>
     :root {
-      --top-bar-h: 68px;
-      --sticky-nav-top: 68px;
+      --top-bar-h: 64px;
+      --sticky-nav-top: 64px;
     }
 
     body {
@@ -77,7 +77,7 @@
       align-items: center;
       gap: 6px;
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       background: rgba(255, 255, 255, 0.05);
       padding: 5px 6px;
       border-radius: 16px;
@@ -141,8 +141,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 64px;
-      height: 46px;
+      width: 52px;
+      height: 40px;
       padding: 0 2px;
       background: transparent;
       border: none;
@@ -152,27 +152,28 @@
     }
 
     .header-logo-img {
-      max-height: 46px;
-      max-width: 64px;
+      max-height: 40px;
+      max-width: 52px;
       width: auto;
       object-fit: contain;
       background: transparent;
-      filter: drop-shadow(0 0 6px rgba(197, 154, 61, 0.45)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
     }
 
-    /* Сворачиваемый инфо-блок заведения при прокрутке */
+    /* Сворачиваемый инфо-блок заведения при прокрутке (без лагов на дне страницы) */
     .cafe-info-wrap {
-      overflow: hidden;
-      transition: height 0.26s ease, opacity 0.2s ease;
-      will-change: height, opacity;
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.24s ease, opacity 0.2s ease;
     }
 
-    .site-header.is-compact {
-      border-bottom-width: 0;
+    .cafe-info-inner {
+      overflow: hidden;
     }
 
     .site-header.is-compact .cafe-info-wrap {
-      height: 0 !important;
+      grid-template-rows: 0fr;
       opacity: 0;
       pointer-events: none;
     }
@@ -232,7 +233,7 @@
         >
           <img
             id="brand-logo-img"
-            src="logo.PNG?v=26"
+            src="logo.PNG?v=25"
             alt="Логотип Самсахона №1"
             draggable="false"
             class="header-logo-img pointer-events-none select-none media-protected"
@@ -266,32 +267,12 @@
   <header id="site-header" class="site-header bg-ink text-cream border-b-2 border-gold relative overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-gold/5 pointer-events-none"></div>
 
-    <div class="cafe-info-wrap max-w-5xl mx-auto px-4 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6 relative z-10">
-      <div class="space-y-2 w-full max-w-xl mx-auto flex flex-col items-center text-center">
-        <h1 id="ui-brand-title" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          Самсахона №1
-        </h1>
-        <p id="ui-tagline" class="text-sm sm:text-base text-cream/80">
-          При заказе любого блюда — чай или кофе бесплатно
-        </p>
-        <div class="flex flex-col items-center gap-2 pt-1.5 w-full text-xs sm:text-sm text-cream/90">
-          <span class="inline-flex items-center justify-center gap-1.5">
-            <span id="ui-address">г. Балабаново, ул. 50 лет Октября, д. 7 · 06:00–20:00, без выходных</span>
-          </span>
-          <span class="text-gold/90 text-xs font-bold" id="ui-delivery-note">
-            Доставка до 15 км
-          </span>
-          <a
-            href="tel:+79611232828"
-            class="w-full mt-1 px-6 py-3 rounded-2xl bg-gradient-to-r from-gold/15 via-gold/30 to-gold/15 border border-gold/70 text-gold hover:from-gold hover:via-[#D9B155] hover:to-gold hover:text-ink transition shadow-lg flex items-center justify-between gap-4"
-          >
-            <span id="ui-order-phone-label" class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-cream/80">
-              Для заказа
-            </span>
-            <span class="text-base sm:text-xl font-extrabold tracking-[0.14em] tabular-nums whitespace-nowrap">
-              +7 (961) 123-28-28
-            </span>
-          </a>
+    <div class="cafe-info-wrap max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="cafe-info-inner">
+        <div class="space-y-2 w-full max-w-xl mx-auto flex flex-col items-center text-center pt-4 pb-5 sm:pt-5 sm:pb-6">
+          <h1 id="ui-brand-title" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Самсахона №1
+          </h1>
         </div>
       </div>
     </div>
@@ -724,66 +705,55 @@
     let isPickupMode = false;
     let paymentMethod = 'cash';
 
-    /* Умное скрытие/показ инфо-блока с замером реальной высоты */
+    /* Умное скрытие/показ инфо-блока без дёргания и лагов у подвала */
     let lastScrollY = 0;
-    let infoExpandedHeight = 0;
+    let isHeaderCompact = false;
 
     function getScrollY() {
-      return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      return Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     }
 
     function measureCafeInfo() {
-      const header = document.getElementById('site-header');
-      const wrap = document.querySelector('.cafe-info-wrap');
-      if (!header || !wrap) return;
-
-      const wasCompact = header.classList.contains('is-compact');
-      header.classList.remove('is-compact');
-      wrap.style.height = 'auto';
-      infoExpandedHeight = wrap.scrollHeight;
-      wrap.style.height = wasCompact ? '0px' : `${infoExpandedHeight}px`;
-      if (wasCompact) header.classList.add('is-compact');
-
       const topBar = document.getElementById('top-bar');
-      const h = topBar ? topBar.offsetHeight : 64;
+      const h = topBar ? topBar.offsetHeight : 60;
       document.documentElement.style.setProperty('--top-bar-h', `${h}px`);
       document.documentElement.style.setProperty('--sticky-nav-top', `${h}px`);
     }
 
     function setCompactHeader(compact) {
+      if (isHeaderCompact === compact) return;
+      isHeaderCompact = compact;
       const header = document.getElementById('site-header');
-      const wrap = document.querySelector('.cafe-info-wrap');
-      if (!header || !wrap) return;
-      if (!infoExpandedHeight) measureCafeInfo();
-
-      if (compact) {
-        header.classList.add('is-compact');
-        wrap.style.height = '0px';
-      } else {
-        header.classList.remove('is-compact');
-        wrap.style.height = `${infoExpandedHeight}px`;
-      }
-
-      requestAnimationFrame(() => {
-        const topBar = document.getElementById('top-bar');
-        const h = topBar ? topBar.offsetHeight : 64;
-        document.documentElement.style.setProperty('--sticky-nav-top', `${h}px`);
-      });
+      if (!header) return;
+      header.classList.toggle('is-compact', compact);
     }
 
     function initScrollHeaderBehavior() {
       lastScrollY = getScrollY();
       let ticking = false;
+
       window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
           const y = getScrollY();
-          if (y > 90 && y > lastScrollY + 4) {
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+          // Игнорируем «отскок» (overscroll) у самого низа страницы возле подвала
+          if (y >= maxScroll - 24) {
+            lastScrollY = Math.min(y, maxScroll);
+            ticking = false;
+            return;
+          }
+
+          if (y <= 40) {
+            setCompactHeader(false);
+          } else if (y > 90 && y > lastScrollY + 10) {
             setCompactHeader(true);
-          } else if (y < lastScrollY - 6 || y <= 36) {
+          } else if (y < lastScrollY - 18) {
             setCompactHeader(false);
           }
+
           lastScrollY = y;
           ticking = false;
         });
@@ -1060,10 +1030,10 @@
     function applyTranslations() {
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
       document.getElementById('ui-brand-title').textContent = t('brand');
-      document.getElementById('ui-tagline').textContent = t('tagline');
-      document.getElementById('ui-address').textContent = t('address');
-      document.getElementById('ui-delivery-note').textContent = t('deliveryNote');
-      document.getElementById('ui-order-phone-label').textContent = t('orderPhoneLabel');
+      const _taglineEl = document.getElementById('ui-tagline'); if (_taglineEl) _taglineEl.textContent = t('tagline');
+      const _addressEl = document.getElementById('ui-address'); if (_addressEl) _addressEl.textContent = t('address');
+      const _deliveryNoteEl = document.getElementById('ui-delivery-note'); if (_deliveryNoteEl) _deliveryNoteEl.textContent = t('deliveryNote');
+      const _orderPhoneLabelEl = document.getElementById('ui-order-phone-label'); if (_orderPhoneLabelEl) _orderPhoneLabelEl.textContent = t('orderPhoneLabel');
       document.getElementById('search-input').placeholder = t('searchPlaceholder');
       document.getElementById('ui-empty-title').textContent = t('emptyTitle');
       document.getElementById('ui-empty-desc').textContent = t('emptyDesc');
@@ -1157,7 +1127,7 @@
         const catName = getCategoryLabel(item.categoryId);
         const isFreeDrink = FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder;
         const mediaSrc = activeVar.photo || item.photo;
-        const versionedSrc = mediaSrc ? `${mediaSrc}${mediaSrc.includes('?') ? '&' : '?'}v=26` : '';
+        const versionedSrc = mediaSrc ? `${mediaSrc}${mediaSrc.includes('?') ? '&' : '?'}v=24` : '';
         const mediaHtml = versionedSrc
           ? `<div class="w-full h-full relative select-none media-protected" oncontextmenu="return false;"><img src="${versionedSrc}" alt="${name}" draggable="false" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover pointer-events-none select-none media-protected" /><div class="hidden w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div><div class="absolute inset-0" aria-hidden="true"></div></div>`
           : `<div class="flex w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>`;
