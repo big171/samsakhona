@@ -530,6 +530,7 @@
 
   <script>
     const SBIS_WORKER_URL = 'https://samsakhona-sbis.11112000big.workers.dev';
+    const STOPLIST_JSON_URL = './stoplist.json';
     const WHATSAPP_PHONE = '79611232828';
     const MAX_URL = 'https://max.ru/';
     const MAX_CUTLERY_QTY = 20;
@@ -557,7 +558,7 @@
         total: 'Итого', sbisSubmit: 'Отправить заказ', sbisSending: 'Отправляем...',
         copyOrder: 'Копия', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Звонок',
         clearCart: 'Очистить корзину', cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
-        hit: 'Хит', freeLabel: 'Бесплатно', toastCopied: 'Текст заказа скопирован!',
+        hit: 'Хит', stopLabel: 'Нет в наличии', freeLabel: 'Бесплатно', toastCopied: 'Текст заказа скопирован!',
         toastCopiedForMax: 'Заказ скопирован — вставьте в MAX', toastCartCleared: 'Корзина очищена',
         deliveryBtn: 'Доставка', pickupBtn: 'Самовывоз', namePlaceholder: 'Ваше имя',
         phonePlaceholder: 'Телефон (+7 999 123-45-67)', addressPlaceholder: 'Улица, дом, подъезд, кв.',
@@ -579,7 +580,7 @@
         total: 'Total', sbisSubmit: 'Place Order', sbisSending: 'Sending...',
         copyOrder: 'Copy', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Call',
         clearCart: 'Clear Cart', cartEmpty: 'Your cart is empty.',
-        hit: 'Hit', freeLabel: 'Free', toastCopied: 'Order text copied!',
+        hit: 'Hit', stopLabel: 'Out of stock', freeLabel: 'Free', toastCopied: 'Order text copied!',
         toastCopiedForMax: 'Order copied — paste into MAX', toastCartCleared: 'Cart cleared',
         deliveryBtn: 'Delivery', pickupBtn: 'Pickup', namePlaceholder: 'Your name',
         phonePlaceholder: 'Phone (+7 999 123-45-67)', addressPlaceholder: 'Street, building, entrance, apt.',
@@ -600,7 +601,7 @@
         total: 'Tổng cộng', sbisSubmit: 'Gửi đơn hàng', sbisSending: 'Đang gửi...',
         copyOrder: 'Sao chép', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Gọi',
         clearCart: 'Xóa giỏ hàng', cartEmpty: 'Giỏ hàng trống.',
-        hit: 'Bán chạy', freeLabel: 'Miễn phí', toastCopied: 'Đã sao chép đơn hàng!',
+        hit: 'Bán chạy', stopLabel: 'Hết hàng', freeLabel: 'Miễn phí', toastCopied: 'Đã sao chép đơn hàng!',
         toastCopiedForMax: 'Đã sao chép — dán vào MAX', toastCartCleared: 'Đã xóa giỏ hàng',
         deliveryBtn: 'Giao hàng', pickupBtn: 'Tự đến lấy', namePlaceholder: 'Tên của bạn',
         phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)', addressPlaceholder: 'Đường, số nhà, căn hộ',
@@ -621,7 +622,7 @@
         total: 'Jami', sbisSubmit: 'Buyurtma berish', sbisSending: 'Yuborilmoqda...',
         copyOrder: 'Nusxa', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Qo‘ng‘iroq',
         clearCart: 'Savatni tozalash', cartEmpty: 'Savat bo‘sh.',
-        hit: 'Xit', freeLabel: 'Bepul', toastCopied: 'Buyurtma matni nusxalandi!',
+        hit: 'Xit', stopLabel: 'Mavjud emas', freeLabel: 'Bepul', toastCopied: 'Buyurtma matni nusxalandi!',
         toastCopiedForMax: 'Nusxalandi — MAX ga joylang', toastCartCleared: 'Savat tozalandi',
         deliveryBtn: 'Yetkazish', pickupBtn: 'Olib ketish', namePlaceholder: 'Ismingiz',
         phonePlaceholder: 'Telefon (+7 999 123-45-67)', addressPlaceholder: 'Ko‘cha, uy, kirish, xonadon',
@@ -702,6 +703,8 @@
     let cutleryQty = 0;
     let expandedItems = {};
     let currentOrderNumber = '';
+    let stoplistIds = new Set();
+    let stoplistNoms = new Set();
     let isPickupMode = false;
     let paymentMethod = 'cash';
 
@@ -739,7 +742,6 @@
           const y = getScrollY();
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
-          // Игнорируем «отскок» (overscroll) у самого низа страницы возле подвала
           if (y >= maxScroll - 24) {
             lastScrollY = Math.min(y, maxScroll);
             ticking = false;
@@ -758,6 +760,76 @@
           ticking = false;
         });
       }, { passive: true });
+    }
+
+    function isVariantStopped(item, variantIndex = 0) {
+      if (stoplistIds.has(item.id)) return true;
+      const { variant } = getItemVariant(item, variantIndex);
+      const nom = (variant.sbisNom || item.sbisNom || '').trim();
+      return nom ? stoplistNoms.has(nom) : false;
+    }
+
+    function isItemCompletelyStopped(item) {
+      if (stoplistIds.has(item.id)) return true;
+      if (Array.isArray(item.variants) && item.variants.length > 0) {
+        return item.variants.every((_, idx) => isVariantStopped(item, idx));
+      }
+      const nom = (item.sbisNom || '').trim();
+      return nom ? stoplistNoms.has(nom) : false;
+    }
+
+    function pruneStoppedItemsFromCart() {
+      let removed = false;
+      Object.keys(cart).forEach(key => {
+        const { id, variantIndex } = parseCartKey(key);
+        const item = menuItems.find(i => i.id === id);
+        if (!item || isVariantStopped(item, variantIndex)) {
+          delete cart[key];
+          removed = true;
+        }
+      });
+      if (removed) {
+        if (Object.keys(cart).length === 0) {
+          currentOrderNumber = '';
+          cutleryQty = 0;
+          renderCutleryUI();
+        }
+        updateCartUI();
+        renderCartModalItems();
+        showToast('Часть позиций из стоп-листа убрана из корзины');
+      }
+    }
+
+    async function loadStoplist() {
+      const nextIds = new Set();
+      const nextNoms = new Set();
+
+      try {
+        const res = await fetch(`${STOPLIST_JSON_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          (data.ids || []).forEach(id => nextIds.add(Number(id)));
+          (data.sbisNom || []).forEach(nom => {
+            if (nom) nextNoms.add(String(nom).trim());
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`${SBIS_WORKER_URL}/stoplist`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          (data.ids || []).forEach(id => nextIds.add(Number(id)));
+          (data.sbisNom || []).forEach(nom => {
+            if (nom) nextNoms.add(String(nom).trim());
+          });
+        }
+      } catch (e) {}
+
+      stoplistIds = nextIds;
+      stoplistNoms = nextNoms;
+      pruneStoppedItemsFromCart();
+      renderMenu();
     }
 
     function parseCartKey(key) {
@@ -1126,6 +1198,8 @@
         const desc = item.desc[currentLang] || item.desc.ru;
         const catName = getCategoryLabel(item.categoryId);
         const isFreeDrink = FREE_WITH_DISH_IDS.has(item.id) && hasMainOrder;
+        const itemStopped = isItemCompletelyStopped(item);
+        const activeStopped = isVariantStopped(item, activeVarIdx);
         const mediaSrc = activeVar.photo || item.photo;
         const versionedSrc = mediaSrc ? `${mediaSrc}${mediaSrc.includes('?') ? '&' : '?'}v=24` : '';
         const mediaHtml = versionedSrc
@@ -1135,12 +1209,20 @@
           ? `<span class="text-sm font-extrabold text-gold-dark whitespace-nowrap">${t('freeLabel')} <span class="line-through text-muted text-xs font-normal">${activeVar.price} ₽</span></span>`
           : `<span class="text-base font-extrabold text-ink whitespace-nowrap">${activeVar.price} ₽</span>`;
         const flavorsHtml = hasFlavors ? `<div class="flex items-center gap-1 overflow-x-auto no-scrollbar mt-2 pb-0.5">${item.flavors.map((fl, idx) => `<button type="button" onclick="selectFlavor(${item.id}, ${idx})" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border transition whitespace-nowrap ${idx === activeFlavorIdx ? 'bg-ink text-gold border-gold' : 'bg-cream text-ink border-bordergold hover:border-gold'}">${fl[currentLang] || fl.ru}</button>`).join('')}</div>` : '';
-        const variantsHtml = hasVariants ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${item.variants.map((vr, idx) => `<button type="button" onclick="selectVariant(${item.id}, ${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${idx === activeVarIdx ? 'bg-ink text-gold border-gold' : 'bg-cream text-ink border-bordergold hover:border-gold'}">${vr.label}</button>`).join('')}</div>` : '';
-        return `<article class="bg-surface border border-bordergold rounded-2xl p-3.5 flex gap-3.5 shadow-sm hover:border-gold hover:shadow-md transition animate-fade-up"><div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-bordergold bg-gradient-to-br from-amber-100 to-orange-50 relative">${mediaHtml}${item.badge ? `<span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/90 text-gold border border-gold/60 z-10 pointer-events-none">${t('hit')}</span>` : ''}</div><div class="flex-1 min-w-0 flex flex-col justify-between"><div><span class="text-[10px] font-bold uppercase tracking-wider text-gold-dark">${catName}</span><h3 class="font-serif text-base font-bold text-ink leading-snug mt-0.5">${name}</h3><p onclick="toggleDesc(${item.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDesc(${item.id});}" class="text-xs text-muted mt-1 leading-relaxed cursor-pointer select-none ${isExpanded ? '' : 'line-clamp-2'}">${desc}</p>${flavorsHtml}${variantsHtml}</div><div class="mt-2.5 flex items-center justify-between gap-2">${priceHtml}${qty > 0 ? `<div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40"><button type="button" onclick="changeCartQty('${cartKey}', -1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:bg-white transition flex items-center justify-center">−</button><span class="w-5 text-center text-xs font-bold text-ink">${qty}</span><button type="button" onclick="changeCartQty('${cartKey}', 1)" class="w-7 h-7 rounded-lg bg-ink text-gold font-bold hover:opacity-90 transition flex items-center justify-center">+</button></div>` : `<button type="button" onclick="changeCartQty('${cartKey}', 1)" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ink text-gold font-bold text-lg hover:bg-gold hover:text-ink border border-gold/40 transition" aria-label="Add ${name}">+</button>`}</div></div></article>`;
+        const variantsHtml = hasVariants ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${item.variants.map((vr, idx) => `<button type="button" onclick="selectVariant(${item.id}, ${idx})" ${isVariantStopped(item, idx) ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${isVariantStopped(item, idx) ? 'bg-gray-100 text-muted/50 border-bordergold/50 line-through cursor-not-allowed' : (idx === activeVarIdx ? 'bg-ink text-gold border-gold' : 'bg-cream text-ink border-bordergold hover:border-gold')}">${vr.label}</button>`).join('')}</div>` : '';
+        return `<article class="bg-surface border ${itemStopped ? 'border-bordergold/60 opacity-75' : 'border-bordergold hover:border-gold hover:shadow-md'} rounded-2xl p-3.5 flex gap-3.5 shadow-sm transition animate-fade-up"><div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-bordergold bg-gradient-to-br from-amber-100 to-orange-50 relative">${mediaHtml}${item.badge ? `<span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/90 text-gold border border-gold/60 z-10 pointer-events-none">${t('hit')}</span>` : ''}</div><div class="flex-1 min-w-0 flex flex-col justify-between"><div><span class="text-[10px] font-bold uppercase tracking-wider text-gold-dark">${catName}</span><h3 class="font-serif text-base font-bold text-ink leading-snug mt-0.5">${name}</h3><p onclick="toggleDesc(${item.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDesc(${item.id});}" class="text-xs text-muted mt-1 leading-relaxed cursor-pointer select-none ${isExpanded ? '' : 'line-clamp-2'}">${desc}</p>${flavorsHtml}${variantsHtml}</div><div class="mt-2.5 flex items-center justify-between gap-2">${priceHtml}${qty > 0 ? `<div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40"><button type="button" onclick="changeCartQty('${cartKey}', -1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:bg-white transition flex items-center justify-center">−</button><span class="w-5 text-center text-xs font-bold text-ink">${qty}</span><button type="button" onclick="changeCartQty('${cartKey}', 1)" class="w-7 h-7 rounded-lg bg-ink text-gold font-bold hover:opacity-90 transition flex items-center justify-center">+</button></div>` : (activeStopped ? `<span class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg whitespace-nowrap">${t('stopLabel')}</span>` : `<button type="button" onclick="changeCartQty('${cartKey}', 1)" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ink text-gold font-bold text-lg hover:bg-gold hover:text-ink border border-gold/40 transition" aria-label="Add ${name}">+</button>`)}</div></div></article>`;
       }).join('');
     }
     function changeCartQty(key, delta) {
       const normalizedKey = String(key).includes('__') ? String(key) : makeCartKey(key, 0, 0);
+      if (delta > 0) {
+        const { id, variantIndex } = parseCartKey(normalizedKey);
+        const item = menuItems.find(i => i.id === id);
+        if (item && isVariantStopped(item, variantIndex)) {
+          showToast(t('stopLabel'));
+          return;
+        }
+      }
       const next = (cart[normalizedKey] || 0) + delta;
       if (next <= 0) delete cart[normalizedKey]; else cart[normalizedKey] = next;
       if (Object.keys(cart).length === 0) { currentOrderNumber = ''; cutleryQty = 0; renderCutleryUI(); } else ensureOrderNumber();
@@ -1226,6 +1308,7 @@
       ensureOrderNumber(); renderCutleryUI(); renderCartModalItems(); renderOrderNumberBadge(); updateWhatsAppLink();
       document.getElementById('sbis-order-status').classList.add('hidden');
       updateDeliveryHoursBanner();
+      loadStoplist();
       const modal = document.getElementById('cart-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
@@ -1277,6 +1360,7 @@
       renderActiveOrderUI();
       measureCafeInfo();
       initScrollHeaderBehavior();
+      loadStoplist();
       if (activeOrder && !activeOrder.isFinal) {
         refreshActiveOrderStatus(false);
         startOrderStatusPolling();
