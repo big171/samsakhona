@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Самсахона №1 — Меню (RU / EN / VI / UZ)</title>
   <link rel="icon" type="image/png" href="./logo.PNG?v=25" />
   <link rel="apple-touch-icon" href="./logo.PNG?v=25" />
@@ -208,6 +208,15 @@
       background: rgba(255, 255, 255, 0.85) !important;
       padding: 1px 6px !important;
       border-radius: 6px 0 0 0 !important;
+    }
+    /* Убираем двойной тап для зума на всём сайте */
+    html, body {
+      touch-action: manipulation;
+    }
+
+    /* Убираем авто-зум на iPhone при нажатии на поля ввода и выпадающие списки */
+    input, select, textarea {
+      font-size: 16px !important;
     }
   </style>
 </head>
