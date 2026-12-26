@@ -1,5 +1,3 @@
-index.html
-100%
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,6 +9,7 @@ index.html
 
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <script src="https://api-maps.yandex.ru/2.1/?apikey=4e48b6ba-7644-44b9-a411-ba0507370da7&lang=ru_RU" type="text/javascript"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -198,6 +197,18 @@ index.html
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
+
+    .leaflet-control-attribution .leaflet-attribution-flag,
+    .leaflet-control-attribution svg {
+      display: none !important;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 10px !important;
+      background: rgba(255, 255, 255, 0.85) !important;
+      padding: 1px 6px !important;
+      border-radius: 6px 0 0 0 !important;
+    }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -987,6 +998,7 @@ index.html
     let paymentMethod = 'cash';
 
     let addressSuggestTimer = null;
+    let yandexMap = null;
     let leafletMap = null;
     let mapPickedAddress = '';
     let mapPickedInZone = false;
@@ -1189,15 +1201,50 @@ index.html
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
+      const latLngs = DELIVERY_POLYGON_LON_LAT.map(([lon, lat]) => [lat, lon]);
+
+      if (window.ymaps && typeof ymaps.ready === 'function') {
+        ymaps.ready(() => {
+          try {
+            if (!yandexMap) {
+              yandexMap = new ymaps.Map('map-picker-canvas', {
+                center: [55.1855, 36.645],
+                zoom: 13,
+                controls: ['zoomControl', 'geolocationControl'],
+              });
+
+              const polygon = new ymaps.Polygon([latLngs], {}, {
+                fillColor: '#C59A3D',
+                fillOpacity: 0.16,
+                strokeColor: '#C59A3D',
+                strokeWidth: 2.5,
+              });
+              yandexMap.geoObjects.add(polygon);
+
+              yandexMap.events.add('actionend', () => {
+                clearTimeout(mapReverseTimer);
+                const [lat, lon] = yandexMap.getCenter();
+                mapReverseTimer = setTimeout(() => reverseGeocodeMapCenter(lat, lon), 300);
+              });
+            }
+            yandexMap.container.fitToViewport();
+            const [lat, lon] = yandexMap.getCenter();
+            reverseGeocodeMapCenter(lat, lon);
+            return;
+          } catch (e) {}
+        });
+        return;
+      }
+
       setTimeout(() => {
         if (!leafletMap && window.L) {
-          leafletMap = L.map('map-picker-canvas', { zoomControl: true }).setView([55.1855, 36.645], 13);
+          leafletMap = L.map('map-picker-canvas', { zoomControl: true, attributionControl: true }).setView([55.1855, 36.645], 13);
+          leafletMap.attributionControl.setPrefix('');
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; OpenStreetMap',
+            attribution: 'OSM',
           }).addTo(leafletMap);
 
-          const latLngs = DELIVERY_POLYGON_LON_LAT.map(([lon, lat]) => [lat, lon]);
           L.polygon(latLngs, {
             color: '#C59A3D',
             weight: 2.5,
@@ -2030,4 +2077,3 @@ index.html
   </script>
 </body>
 </html>
-Displaying index.html.
