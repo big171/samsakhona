@@ -1,3 +1,5 @@
+index.html
+100%
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,6 +10,9 @@
   <link rel="apple-touch-icon" href="./logo.PNG?v=25" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,7 +69,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Фиксированная панель: RU | EN | ЛОГО (PNG) | VI | UZ */
     .top-bar {
       position: fixed;
       top: 0;
@@ -204,7 +208,7 @@
     </div>
   </div>
 
-  <!-- ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ (ЯЗЫКИ + ЛОГОТИП PNG) -->
+  <!-- ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ -->
   <div id="top-bar" class="top-bar">
     <div class="max-w-5xl mx-auto px-3 py-2 sm:px-6 flex justify-center">
       <div class="lang-strip" role="group" aria-label="Language switcher">
@@ -267,16 +271,32 @@
     </div>
   </div>
 
-  <!-- ШАПКА ЗАВЕДЕНИЯ -->
+  <!-- ШАПКА ЗАВЕДЕНИЯ + КНОПКА «КУДА ДОСТАВИТЬ» -->
   <header id="site-header" class="site-header bg-ink text-cream border-b-2 border-gold relative overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-gold/5 pointer-events-none"></div>
 
     <div class="cafe-info-wrap max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
       <div class="cafe-info-inner">
-        <div class="space-y-2 w-full max-w-xl mx-auto flex flex-col items-center text-center pt-4 pb-5 sm:pt-5 sm:pb-6">
+        <div class="space-y-2.5 w-full max-w-xl mx-auto flex flex-col items-center text-center pt-4 pb-5 sm:pt-5 sm:pb-6">
           <h1 id="ui-brand-title" class="font-serif text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Самсахона №1
           </h1>
+
+          <button
+            type="button"
+            onclick="openWhereModal()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-gold/60 text-cream transition max-w-full"
+          >
+            <span class="text-gold text-sm">📍</span>
+            <span class="text-left min-w-0">
+              <span id="header-where-sub" class="block text-[10px] uppercase tracking-wider text-gold font-bold leading-none">
+                Рассчитаем время
+              </span>
+              <span id="header-where-value" class="block text-xs sm:text-sm font-extrabold text-white truncate max-w-[260px] sm:max-w-[380px] mt-0.5">
+                Укажите адрес доставки ›
+              </span>
+            </span>
+          </button>
         </div>
       </div>
     </div>
@@ -337,6 +357,133 @@
       Все цены указаны в рублях (₽). Внешний вид блюд, сервировка и упаковка могут отличаться от фото.
     </p>
   </footer>
+
+  <!-- МОДАЛЬНОЕ ОКНО «КУДА ДОСТАВИТЬ» -->
+  <div id="where-modal" class="fixed inset-0 z-[58] hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-surface w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl border-t-2 sm:border-2 border-gold animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-bordergold bg-ink text-cream rounded-t-3xl gap-2">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeWhereModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center">←</button>
+          <h3 id="ui-where-modal-title" class="font-serif text-xl font-extrabold text-gold">Куда доставить</h3>
+        </div>
+        <button type="button" onclick="closeWhereModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <div class="grid grid-cols-2 gap-1.5 bg-cream p-1 rounded-2xl border border-bordergold">
+          <button type="button" id="where-tab-delivery" onclick="switchWhereTab(false)" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-ink text-gold">
+            <span id="ui-where-delivery-tab">Доставка</span>
+          </button>
+          <button type="button" id="where-tab-pickup" onclick="switchWhereTab(true)" class="py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-muted hover:text-ink">
+            <span id="ui-where-pickup-tab">Самовывоз</span>
+          </button>
+        </div>
+
+        <!-- Вкладка ДОСТАВКА -->
+        <div id="where-panel-delivery" class="space-y-3">
+          <div id="address-block" class="relative space-y-1.5">
+            <input
+              id="where-search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Улица и дом (например: Маркса 50, Гагарина 5)"
+              oninput="clearWhereError(); handleWhereSuggestInput(this.value);"
+              onfocus="handleWhereSuggestInput(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-bordergold text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold transition"
+            />
+            <div
+              id="address-suggestions"
+              class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-surface border border-gold rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-bordergold/60"
+            ></div>
+            <p id="where-error" class="hidden text-xs font-bold text-red-600 px-1"></p>
+          </div>
+
+          <button
+            type="button"
+            onclick="openMapPickerModal()"
+            class="w-full py-2.5 px-4 rounded-xl bg-cream hover:bg-gold-soft border border-bordergold text-xs sm:text-sm font-bold text-ink flex items-center justify-center gap-2 transition"
+          >
+            <span>🗺️</span>
+            <span id="ui-open-map-btn">Указать на карте</span>
+          </button>
+
+          <div id="saved-addresses-section" class="space-y-1.5 hidden">
+            <div id="ui-saved-addresses-label" class="text-xs font-bold uppercase tracking-wider text-muted">Сохранённые адреса</div>
+            <div id="saved-addresses-list" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-cream/70 border border-bordergold rounded-2xl p-3.5 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span id="ui-private-house-label" class="text-xs sm:text-sm font-bold text-ink">Частный дом</span>
+              <input id="private-house-toggle" type="checkbox" onchange="togglePrivateHouse(this.checked)" class="w-4 h-4 accent-gold cursor-pointer" />
+            </label>
+            <div id="apartment-fields" class="grid grid-cols-2 gap-2">
+              <input id="addr-apartment" type="text" placeholder="КВ / Офис" class="px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+              <input id="addr-floor" type="text" placeholder="Этаж" class="px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+              <input id="addr-entrance" type="text" placeholder="Подъезд" class="px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+              <input id="addr-intercom" type="text" placeholder="Код домофона" class="px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Вкладка САМОВЫВОЗ -->
+        <div id="where-panel-pickup" class="hidden space-y-3">
+          <div class="bg-cream/80 border border-gold rounded-2xl p-4 space-y-1.5">
+            <div class="text-sm font-extrabold text-ink">📍 Самсахона №1</div>
+            <div class="text-xs text-muted">г. Балабаново, ул. 50 лет Октября, д. 7</div>
+            <div class="text-xs font-bold text-gold-dark">Самовывоз: 09:00–20:00 · без выходных</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-bordergold bg-cream rounded-b-3xl">
+        <button
+          id="where-confirm-btn"
+          type="button"
+          onclick="confirmWhereSelection()"
+          class="w-full px-4 py-3.5 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition shadow-md disabled:opacity-60"
+        >
+          <span id="ui-where-confirm-btn">Доставить сюда</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА НА КАРТЕ -->
+  <div id="map-picker-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-surface w-full sm:max-w-xl h-[92vh] sm:h-[640px] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border-2 border-gold animate-fade-up">
+      <div class="flex items-center justify-between px-4 py-3 bg-ink text-cream border-b border-bordergold">
+        <h3 id="ui-map-title" class="font-serif text-lg font-extrabold text-gold">Указать на карте</h3>
+        <button type="button" onclick="closeMapPickerModal()" class="w-8 h-8 rounded-full bg-white/10 text-cream hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="relative flex-1 bg-cream">
+        <div id="map-picker-canvas" class="w-full h-full z-0"></div>
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+          <div class="-translate-y-4 flex flex-col items-center">
+            <div class="w-9 h-9 rounded-full bg-ink border-2 border-gold text-gold flex items-center justify-center text-base shadow-xl">📍</div>
+            <div class="w-2.5 h-2.5 rounded-full bg-ink/50 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-surface border-t border-bordergold space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div id="map-picker-address" class="text-xs sm:text-sm font-bold text-ink">Перемещайте карту...</div>
+          <span id="map-picker-zone-badge" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">...</span>
+        </div>
+        <button
+          id="map-confirm-btn"
+          type="button"
+          disabled
+          onclick="confirmMapAddress()"
+          class="w-full px-4 py-3 rounded-2xl bg-gold text-ink text-sm font-extrabold hover:bg-amber-400 transition disabled:opacity-50"
+        >
+          <span id="ui-map-confirm-btn">Доставить сюда</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ПЛАВАЮЩАЯ ПАНЕЛЬ СТАТУСА АКТИВНОГО ЗАКАЗА -->
   <div id="active-order-bar" class="fixed bottom-4 left-4 right-4 z-40 max-w-lg mx-auto hidden transition-all">
@@ -404,16 +551,21 @@
 
           <div class="bg-cream/60 border border-bordergold rounded-2xl p-3.5 space-y-2.5">
             <div id="delivery-hours-banner" class="hidden text-xs font-bold rounded-xl px-3 py-2 bg-amber-100 text-amber-950 border border-amber-300"></div>
-            <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
-              <button type="button" id="delivery-mode-btn" onclick="setDeliveryMode(false)" class="py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold">
-                <span id="ui-delivery-btn">Доставка</span>
-              </button>
-              <button type="button" id="pickup-mode-btn" onclick="setDeliveryMode(true)" class="py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink">
-                <span id="ui-pickup-btn">Самовывоз</span>
-              </button>
-            </div>
 
-            <input id="sbis-customer-name" type="text" placeholder="Ваше имя" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
+            <!-- Карточка выбранного адреса / самовывоза -->
+            <button
+              type="button"
+              onclick="closeCartModal(); openWhereModal();"
+              class="w-full px-3 py-2.5 rounded-xl bg-surface border border-bordergold hover:border-gold flex items-center justify-between gap-2 text-left transition"
+            >
+              <span class="min-w-0">
+                <span id="cart-where-mode" class="block text-[10px] font-bold uppercase text-gold-dark">Доставка</span>
+                <span id="cart-where-address" class="block text-xs sm:text-sm font-extrabold text-ink truncate">Укажите адрес доставки ›</span>
+              </span>
+              <span id="ui-cart-change-btn" class="text-xs font-bold text-gold-dark shrink-0">Изменить ›</span>
+            </button>
+
+            <input id="sbis-customer-name" type="text" placeholder="Ваше имя (необязательно)" class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold" />
 
             <div class="space-y-1">
               <input
@@ -427,23 +579,6 @@
                 class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold transition"
               />
               <p id="phone-error" class="hidden text-[11px] font-bold text-red-600 px-1"></p>
-            </div>
-
-            <div id="address-block" class="relative space-y-1">
-              <input
-                id="sbis-customer-address"
-                type="text"
-                autocomplete="off"
-                placeholder="Улица и дом (например: Маркса 50, Гагарина 5)"
-                oninput="clearAddressError(); handleAddressSuggestInput(this.value);"
-                onfocus="handleAddressSuggestInput(this.value)"
-                class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold transition"
-              />
-              <div
-                id="address-suggestions"
-                class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-surface border border-gold rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-bordergold/60"
-              ></div>
-              <p id="address-error" class="hidden text-[11px] font-bold text-red-600 px-1"></p>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-xl border border-bordergold">
@@ -557,6 +692,7 @@
     const STOPLIST_JSON_URL = './stoplist.json';
     const WHATSAPP_PHONE = '79611232828';
     const MAX_URL = 'https://max.ru/';
+    const PICKUP_CAFE_ADDRESS = 'г. Балабаново, ул. 50 лет Октября, д. 7';
     const MAX_CUTLERY_QTY = 20;
     const DELIVERY_OPEN_MINUTES = 10 * 60;
     const DELIVERY_CLOSE_MINUTES = 19 * 60 + 30;
@@ -566,32 +702,80 @@
     const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']);
     const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]);
 
+    const DELIVERY_POLYGON_LON_LAT = [
+      [36.61090691552728, 55.18554685760684],
+      [36.60301049218744, 55.16216353226127],
+      [36.59867335203311, 55.1392962611088],
+      [36.62510920408391, 55.12808451168579],
+      [36.63369227293157, 55.12808451168579],
+      [36.63815546873226, 55.13841123797108],
+      [36.64519358518734, 55.145195911567455],
+      [36.648798474103366, 55.15138960180443],
+      [36.64785433653011, 55.153650549672264],
+      [36.630688198834804, 55.15163536324204],
+      [36.627941616803554, 55.159597211059854],
+      [36.627855786115084, 55.16849096792682],
+      [36.634979733258646, 55.16873662353968],
+      [36.64150286558284, 55.17291253635707],
+      [36.64648104551449, 55.16849096792682],
+      [36.651201733380695, 55.16603432818107],
+      [36.658068188458785, 55.165149900649205],
+      [36.66287470701344, 55.162742192549494],
+      [36.669312008649186, 55.1619068311336],
+      [36.67480517271168, 55.16608346245489],
+      [36.68089915159351, 55.171586117535846],
+      [36.68398905637867, 55.17443540697446],
+      [36.68725062254073, 55.182736480557224],
+      [36.690683850079786, 55.18632161433052],
+      [36.68613482359055, 55.2026225191245],
+      [36.69823695066569, 55.20488054972689],
+      [36.707592495709655, 55.212537261082],
+      [36.69823695066569, 55.21661042135204],
+      [36.70879412534823, 55.21867137904771],
+      [36.71703387144199, 55.231819727800804],
+      [36.71119738462558, 55.24373777905643],
+      [36.70501757505522, 55.249082570730295],
+      [36.686306484967346, 55.25320100035285],
+      [36.668625363141174, 55.25722095870042],
+      [36.63978625181304, 55.261730669719206],
+      [36.621933468609924, 55.25437761579979],
+      [36.609058865338426, 55.23878462140124],
+      [36.605453976422424, 55.2333893882037],
+      [36.5989308440982, 55.21415676043693],
+      [36.58365298154933, 55.20414424947444],
+      [36.58279467466457, 55.196093141790534],
+      [36.59215021970851, 55.187942184833226],
+      [36.61086130979636, 55.18553585923054],
+    ];
+
     const HITS_PRIORITY = {
       501: 1, 306: 2, 202: 3, 204: 4, 301: 5, 304: 6, 102: 7, 105: 8, 107: 9,
     };
 
     const UI_TEXT = {
       ru: {
-        brand: 'Самсахона №1', tagline: 'При заказе любого блюда — чай или кофе бесплатно',
-        address: 'г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных', deliveryNote: 'Доставка до 15 км',
-        orderPhoneLabel: 'Для заказа', searchPlaceholder: 'Найти блюдо: шашлык, плов, шурпа, соус...',
+        brand: 'Самсахона №1', address: 'г. Балабаново, ул. 50 лет Октября, 7 · 06:00–20:00, без выходных',
+        whereTitle: 'Куда доставить', whereDeliveryTab: 'Доставка', wherePickupTab: 'Самовывоз',
+        wherePrompt: 'Укажите адрес доставки ›', whereSubCalc: 'Рассчитаем время', whereSubSaved: 'Адрес доставки',
+        whereSubPickup: 'Самовывоз', openMap: 'Указать на карте', savedAddresses: 'Сохранённые адреса',
+        confirmHere: 'Доставить сюда', confirmPickup: 'Выбрать самовывоз', privateHouse: 'Частный дом',
+        changeBtn: 'Изменить ›', searchPlaceholder: 'Найти блюдо: шашлык, плов, шурпа, соус...',
         emptyTitle: 'Ничего не найдено', emptyDesc: 'Попробуйте изменить запрос или выбрать другую категорию.',
         showAll: 'Показать всё меню', cartTitle: 'Ваш заказ', orderNumberPrefix: 'Номер заказа:',
         cutleryTitle: 'Приборы и сервировка', cutlerySub: 'ложка, вилка, салфетки, зубочистка',
         cutleryNone: 'Не нужны · 0 ₽', cutleryPersons: (n) => `На ${n} чел. · бесплатно`,
         total: 'Итого', sbisSubmit: 'Отправить заказ', sbisSending: 'Отправляем...',
-        copyOrder: 'Копия', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Звонок',
+        waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Звонок',
         clearCart: 'Очистить корзину', cartEmpty: 'Корзина пуста. Добавьте блюда из меню.',
-        hit: 'Хит', stopLabel: 'Нет в наличии', freeLabel: 'Бесплатно', toastCopied: 'Текст заказа скопирован!',
-        toastCopiedForMax: 'Заказ скопирован — вставьте в MAX', toastCartCleared: 'Корзина очищена',
+        hit: 'Хит', stopLabel: 'Нет в наличии', freeLabel: 'Бесплатно', toastCartCleared: 'Корзина очищена',
         stoplistPruned: 'Часть позиций из стоп-листа убрана из корзины',
-        deliveryBtn: 'Доставка', pickupBtn: 'Самовывоз', namePlaceholder: 'Ваше имя',
+        deliveryBtn: 'Доставка', pickupBtn: 'Самовывоз', namePlaceholder: 'Ваше имя (необязательно)',
         phonePlaceholder: 'Телефон (+7 999 123-45-67)',
         phoneInvalid: 'Номер введён неправильно. Укажите 11 цифр, например +7 999 123-45-67',
         addressPlaceholder: 'Улица и дом (например: Маркса 50, Гагарина 5)',
         addressEmpty: 'Укажите адрес доставки или выберите «Самовывоз».',
         addressChecking: 'Проверяем адрес по зоне доставки...',
-        addressOutOfZone: 'Этот адрес вне зоны доставки. Выберите другой адрес в списке.',
+        addressOutOfZone: 'Этот адрес вне зоны доставки. Выберите другой адрес в списке или на карте.',
         inZoneLabel: 'В зоне', outZoneLabel: 'Вне зоны',
         payCash: 'Наличными', payCard: 'Картой / перевод',
         changePlaceholder: 'Сдача с суммы (например, 5000 — необязательно)',
@@ -602,26 +786,28 @@
         statusBtn: 'Статус ›', statusTitle: 'Статус заказа', currentStatus: 'Текущий статус',
         orderItemsTitle: 'Состав заказа', refreshStatus: 'Обновить статус', refreshing: 'Обновляем...',
         callCafe: 'Позвонить в кафе', hideOrder: 'Скрыть заказ',
-        pickupAddressLabel: 'Самовывоз: г. Балабаново, ул. 50 лет Октября, д. 7',
+        pickupAddressLabel: `Самовывоз: ${PICKUP_CAFE_ADDRESS}`,
         deliveryAddressLabel: 'Доставка:', orderSentTitle: 'Заказ отправлен!',
         orderSentDesc: 'Ваш заказ уже поступил в кафе «Самсахона №1». Вы можете отслеживать его статус прямо на сайте.',
         viewStatusBtn: 'Посмотреть статус заказа', backToMenuBtn: 'Вернуться в меню',
       },
       en: {
-        brand: 'Samsakhona №1', tagline: 'Free tea or coffee with any dish order',
-        address: 'Balabanovo, 50 let Oktyabrya St., 7 · 06:00–20:00 daily', deliveryNote: 'Delivery up to 15 km',
-        orderPhoneLabel: 'For orders', searchPlaceholder: 'Search dish: kebab, plov, shurpa, sauce...',
+        brand: 'Samsakhona №1', address: 'Balabanovo, 50 let Oktyabrya St., 7 · 06:00–20:00 daily',
+        whereTitle: 'Where to deliver', whereDeliveryTab: 'Delivery', wherePickupTab: 'Pickup',
+        wherePrompt: 'Enter delivery address ›', whereSubCalc: 'Estimated time', whereSubSaved: 'Delivery address',
+        whereSubPickup: 'Pickup', openMap: 'Pick on map', savedAddresses: 'Saved addresses',
+        confirmHere: 'Deliver here', confirmPickup: 'Choose pickup', privateHouse: 'Private house',
+        changeBtn: 'Change ›', searchPlaceholder: 'Search dish: kebab, plov, shurpa, sauce...',
         emptyTitle: 'Nothing found', emptyDesc: 'Try another search query or choose a different category.',
         showAll: 'Show full menu', cartTitle: 'Your Order', orderNumberPrefix: 'Order #:',
         cutleryTitle: 'Cutlery set', cutlerySub: 'spoon, fork, napkins, toothpick',
         cutleryNone: 'Not needed · 0 ₽', cutleryPersons: (n) => `For ${n} · free`,
         total: 'Total', sbisSubmit: 'Place Order', sbisSending: 'Sending...',
-        copyOrder: 'Copy', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Call',
+        waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Call',
         clearCart: 'Clear Cart', cartEmpty: 'Your cart is empty.',
-        hit: 'Hit', stopLabel: 'Out of stock', freeLabel: 'Free', toastCopied: 'Order text copied!',
-        toastCopiedForMax: 'Order copied — paste into MAX', toastCartCleared: 'Cart cleared',
+        hit: 'Hit', stopLabel: 'Out of stock', freeLabel: 'Free', toastCartCleared: 'Cart cleared',
         stoplistPruned: 'Some out-of-stock items were removed from your cart',
-        deliveryBtn: 'Delivery', pickupBtn: 'Pickup', namePlaceholder: 'Your name',
+        deliveryBtn: 'Delivery', pickupBtn: 'Pickup', namePlaceholder: 'Your name (optional)',
         phonePlaceholder: 'Phone (+7 999 123-45-67)',
         phoneInvalid: 'Invalid phone number. Enter 11 digits, e.g. +7 999 123-45-67',
         addressPlaceholder: 'Street and house (e.g. Marksa 50, Gagarina 5)',
@@ -637,26 +823,28 @@
         statusBtn: 'Status ›', statusTitle: 'Order status', currentStatus: 'Current status',
         orderItemsTitle: 'Order items', refreshStatus: 'Refresh status', refreshing: 'Refreshing...',
         callCafe: 'Call cafe', hideOrder: 'Hide order',
-        pickupAddressLabel: 'Pickup: Balabanovo, 50 let Oktyabrya St., 7',
+        pickupAddressLabel: `Pickup: ${PICKUP_CAFE_ADDRESS}`,
         deliveryAddressLabel: 'Delivery:', orderSentTitle: 'Order sent!',
-        orderSentDesc: 'Your order has been received by Samsakhona №1. You can track its status right here.',
+        orderSentDesc: 'Your order has been received by Samsakhona №1.',
         viewStatusBtn: 'View order status', backToMenuBtn: 'Back to menu',
       },
       vi: {
-        brand: 'Samsakhona №1', tagline: 'Tặng trà hoặc cà phê khi đặt món bất kỳ',
-        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00 hàng ngày', deliveryNote: 'Giao hàng đến 15 km',
-        orderPhoneLabel: 'Đặt món', searchPlaceholder: 'Tìm món: thịt nướng, plov, súp...',
+        brand: 'Samsakhona №1', address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00 hàng ngày',
+        whereTitle: 'Giao tới đâu', whereDeliveryTab: 'Giao hàng', wherePickupTab: 'Tự đến lấy',
+        wherePrompt: 'Nhập địa chỉ giao hàng ›', whereSubCalc: 'Tính thời gian', whereSubSaved: 'Địa chỉ giao',
+        whereSubPickup: 'Tự đến lấy', openMap: 'Chọn trên bản đồ', savedAddresses: 'Địa chỉ đã lưu',
+        confirmHere: 'Giao tới đây', confirmPickup: 'Chọn tự đến lấy', privateHouse: 'Nhà riêng',
+        changeBtn: 'Đổi ›', searchPlaceholder: 'Tìm món: thịt nướng, plov, súp...',
         emptyTitle: 'Không tìm thấy món nào', emptyDesc: 'Hãy thử từ khóa khác hoặc chọn danh mục khác.',
         showAll: 'Xem toàn bộ menu', cartTitle: 'Đơn của bạn', orderNumberPrefix: 'Mã đơn:',
         cutleryTitle: 'Bộ dụng cụ ăn', cutlerySub: 'thìa, nĩa, khăn giấy, tăm',
         cutleryNone: 'Không cần · 0 ₽', cutleryPersons: (n) => `Cho ${n} người · miễn phí`,
         total: 'Tổng cộng', sbisSubmit: 'Gửi đơn hàng', sbisSending: 'Đang gửi...',
-        copyOrder: 'Sao chép', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Gọi',
+        waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Gọi',
         clearCart: 'Xóa giỏ hàng', cartEmpty: 'Giỏ hàng trống.',
-        hit: 'Bán chạy', stopLabel: 'Hết hàng', freeLabel: 'Miễn phí', toastCopied: 'Đã sao chép đơn hàng!',
-        toastCopiedForMax: 'Đã sao chép — dán vào MAX', toastCartCleared: 'Đã xóa giỏ hàng',
+        hit: 'Bán chạy', stopLabel: 'Hết hàng', freeLabel: 'Miễn phí', toastCartCleared: 'Đã xóa giỏ hàng',
         stoplistPruned: 'Một số món hết hàng đã được xóa khỏi giỏ',
-        deliveryBtn: 'Giao hàng', pickupBtn: 'Tự đến lấy', namePlaceholder: 'Tên của bạn',
+        deliveryBtn: 'Giao hàng', pickupBtn: 'Tự đến lấy', namePlaceholder: 'Tên của bạn (tùy chọn)',
         phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)',
         phoneInvalid: 'Số điện thoại không hợp lệ. Nhập 11 số, vd: +7 999 123-45-67',
         addressPlaceholder: 'Đường và số nhà (vd: Marksa 50, Gagarina 5)',
@@ -672,26 +860,28 @@
         statusBtn: 'Trạng thái ›', statusTitle: 'Trạng thái đơn hàng', currentStatus: 'Trạng thái hiện tại',
         orderItemsTitle: 'Chi tiết đơn hàng', refreshStatus: 'Cập nhật trạng thái', refreshing: 'Đang cập nhật...',
         callCafe: 'Gọi quán', hideOrder: 'Ẩn đơn hàng',
-        pickupAddressLabel: 'Tự đến lấy: Balabanovo, 50 let Oktyabrya, 7',
+        pickupAddressLabel: `Tự đến lấy: ${PICKUP_CAFE_ADDRESS}`,
         deliveryAddressLabel: 'Giao hàng:', orderSentTitle: 'Đã gửi đơn hàng!',
-        orderSentDesc: 'Đơn hàng đã được gửi tới Samsakhona №1. Bạn có thể theo dõi trạng thái ngay trên web.',
+        orderSentDesc: 'Đơn hàng đã được gửi tới Samsakhona №1.',
         viewStatusBtn: 'Xem trạng thái đơn', backToMenuBtn: 'Quay lại menu',
       },
       uz: {
-        brand: 'Samsaxona №1', tagline: 'Istalgan taomga choy yoki kofe bepul',
-        address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00, dam olish kunisiz', deliveryNote: '15 km gacha yetkazib berish',
-        orderPhoneLabel: 'Buyurtma uchun', searchPlaceholder: 'Qidirish: shashlik, osh, sho‘rva...',
+        brand: 'Samsaxona №1', address: 'Balabanovo, 50 let Oktyabrya, 7 · 06:00–20:00, dam olish kunisiz',
+        whereTitle: 'Qayerga yetkazish', whereDeliveryTab: 'Yetkazish', wherePickupTab: 'Olib ketish',
+        wherePrompt: 'Yetkazish manzilini kiriting ›', whereSubCalc: 'Vaqtni hisoblaymiz', whereSubSaved: 'Yetkazish manzili',
+        whereSubPickup: 'Olib ketish', openMap: 'Xaritadan tanlash', savedAddresses: 'Saqlangan manzillar',
+        confirmHere: 'Shu yerga yetkazish', confirmPickup: 'Olib ketishni tanlash', privateHouse: 'Xususiy uy',
+        changeBtn: 'O‘zgartirish ›', searchPlaceholder: 'Qidirish: shashlik, osh, sho‘rva...',
         emptyTitle: 'Hech narsa topilmadi', emptyDesc: 'Boshqa so‘rov kiriting yoki bo‘limni o‘zgartiring.',
         showAll: 'Butun menyuni ko‘rsatish', cartTitle: 'Buyurtmangiz', orderNumberPrefix: 'Buyurtma №:',
         cutleryTitle: 'Anjomlar to‘plami', cutlerySub: 'qoshiq, sanchqi, salfetka, tish kovlagich',
         cutleryNone: 'Kerak emas · 0 ₽', cutleryPersons: (n) => `${n} kishi uchun · bepul`,
         total: 'Jami', sbisSubmit: 'Buyurtma berish', sbisSending: 'Yuborilmoqda...',
-        copyOrder: 'Nusxa', waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Qo‘ng‘iroq',
+        waBtn: 'WhatsApp', maxBtn: 'MAX', callBtn: 'Qo‘ng‘iroq',
         clearCart: 'Savatni tozalash', cartEmpty: 'Savat bo‘sh.',
-        hit: 'Xit', stopLabel: 'Mavjud emas', freeLabel: 'Bepul', toastCopied: 'Buyurtma matni nusxalandi!',
-        toastCopiedForMax: 'Nusxalandi — MAX ga joylang', toastCartCleared: 'Savat tozalandi',
+        hit: 'Xit', stopLabel: 'Mavjud emas', freeLabel: 'Bepul', toastCartCleared: 'Savat tozalandi',
         stoplistPruned: 'Tugagan ba’zi taomlar savatdan olib tashlandi',
-        deliveryBtn: 'Yetkazish', pickupBtn: 'Olib ketish', namePlaceholder: 'Ismingiz',
+        deliveryBtn: 'Yetkazish', pickupBtn: 'Olib ketish', namePlaceholder: 'Ismingiz (ixtiyoriy)',
         phonePlaceholder: 'Telefon (+7 999 123-45-67)',
         phoneInvalid: 'Telefon raqami noto‘g‘ri. 11 ta raqam kiriting, masalan +7 999 123-45-67',
         addressPlaceholder: 'Ko‘cha va uy (masalan: Marksa 50, Gagarina 5)',
@@ -707,9 +897,9 @@
         statusBtn: 'Holat ›', statusTitle: 'Buyurtma holati', currentStatus: 'Joriy holat',
         orderItemsTitle: 'Buyurtma tarkibi', refreshStatus: 'Holatni yangilash', refreshing: 'Yangilanmoqda...',
         callCafe: 'Kafega qo‘ng‘iroq', hideOrder: 'Buyurtmani yashirish',
-        pickupAddressLabel: 'Olib ketish: Balabanovo, 50 let Oktyabrya, 7',
+        pickupAddressLabel: `Olib ketish: ${PICKUP_CAFE_ADDRESS}`,
         deliveryAddressLabel: 'Yetkazish:', orderSentTitle: 'Buyurtma yuborildi!',
-        orderSentDesc: 'Buyurtmangiz Samsaxona №1 kafesiga yuborildi. Holatini saytda kuzatishingiz mumkin.',
+        orderSentDesc: 'Buyurtmangiz Samsaxona №1 kafesiga yuborildi.',
         viewStatusBtn: 'Holatni ko‘rish', backToMenuBtn: 'Menyuga qaytish',
       },
     };
@@ -771,6 +961,7 @@
     const STORAGE_KEY_LANG = 'samsakhona_lang_v1';
     const STORAGE_KEY_ACTIVE_ORDER = 'samsakhona_active_order_v1';
     const STORAGE_KEY_CART = 'samsakhona_cart_v1';
+    const STORAGE_KEY_SAVED_ADDRS = 'samsakhona_saved_addresses_v1';
     const ACTIVE_ORDER_TTL_MS = 12 * 60 * 60 * 1000;
     const CART_TTL_MS = 4 * 60 * 60 * 1000;
 
@@ -789,16 +980,295 @@
     let stoplistIds = new Set();
     let stoplistNoms = new Set();
     let isPickupMode = false;
+    let whereModalPickupTab = false;
+    let selectedDeliveryAddress = '';
+    let savedAddresses = [];
+    let isPrivateHouse = false;
     let paymentMethod = 'cash';
 
     let addressSuggestTimer = null;
+    let leafletMap = null;
+    let mapPickedAddress = '';
+    let mapPickedInZone = false;
+    let mapReverseTimer = null;
+
     let lastScrollY = 0;
     let isHeaderCompact = false;
+
+    function loadSavedAddresses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SAVED_ADDRS);
+        const arr = JSON.parse(raw || '[]');
+        savedAddresses = Array.isArray(arr) ? arr.filter(Boolean).slice(0, 8) : [];
+      } catch (e) { savedAddresses = []; }
+    }
+
+    function saveDeliveryAddressToHistory(addr) {
+      const clean = String(addr || '').trim();
+      if (!clean) return;
+      savedAddresses = [clean, ...savedAddresses.filter((x) => x !== clean)].slice(0, 8);
+      try { localStorage.setItem(STORAGE_KEY_SAVED_ADDRS, JSON.stringify(savedAddresses)); } catch (e) {}
+    }
+
+    function removeSavedAddress(e, addr) {
+      e.stopPropagation();
+      savedAddresses = savedAddresses.filter((x) => x !== addr);
+      try { localStorage.setItem(STORAGE_KEY_SAVED_ADDRS, JSON.stringify(savedAddresses)); } catch (e) {}
+      renderSavedAddressesList();
+    }
+
+    function renderSavedAddressesList() {
+      const section = document.getElementById('saved-addresses-section');
+      const box = document.getElementById('saved-addresses-list');
+      if (!box || !section) return;
+      if (!savedAddresses.length) {
+        section.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      box.innerHTML = savedAddresses.map((addr) => {
+        const safeAddr = addr.replace(/'/g, "\\'");
+        return `
+          <div onclick="selectSavedAddress('${safeAddr}')" class="flex items-center justify-between gap-2 bg-cream/70 border border-bordergold rounded-xl px-3 py-2 cursor-pointer hover:border-gold transition">
+            <span class="text-left text-xs font-bold text-ink truncate flex-1">📍 ${addr}</span>
+            <button type="button" onclick="removeSavedAddress(event, '${safeAddr}')" class="text-xs text-muted hover:text-red-600 px-1 font-bold">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectSavedAddress(addr) {
+      const input = document.getElementById('where-search-input');
+      if (input) input.value = addr;
+      clearWhereError();
+    }
+
+    function renderWhereLabels() {
+      const subEl = document.getElementById('header-where-sub');
+      const valEl = document.getElementById('header-where-value');
+      const cartModeEl = document.getElementById('cart-where-mode');
+      const cartAddrEl = document.getElementById('cart-where-address');
+
+      if (isPickupMode) {
+        if (subEl) subEl.textContent = t('whereSubPickup');
+        if (valEl) valEl.textContent = `${PICKUP_CAFE_ADDRESS} ›`;
+        if (cartModeEl) cartModeEl.textContent = t('pickupBtn');
+        if (cartAddrEl) cartAddrEl.textContent = PICKUP_CAFE_ADDRESS;
+      } else if (selectedDeliveryAddress) {
+        if (subEl) subEl.textContent = t('whereSubSaved');
+        if (valEl) valEl.textContent = `${selectedDeliveryAddress} ›`;
+        if (cartModeEl) cartModeEl.textContent = t('deliveryBtn');
+        if (cartAddrEl) cartAddrEl.textContent = selectedDeliveryAddress;
+      } else {
+        if (subEl) subEl.textContent = t('whereSubCalc');
+        if (valEl) valEl.textContent = t('wherePrompt');
+        if (cartModeEl) cartModeEl.textContent = t('deliveryBtn');
+        if (cartAddrEl) cartAddrEl.textContent = t('wherePrompt');
+      }
+    }
+
+    function switchWhereTab(pickup) {
+      whereModalPickupTab = Boolean(pickup);
+      const dTab = document.getElementById('where-tab-delivery');
+      const pTab = document.getElementById('where-tab-pickup');
+      const dPanel = document.getElementById('where-panel-delivery');
+      const pPanel = document.getElementById('where-panel-pickup');
+      const btnText = document.getElementById('ui-where-confirm-btn');
+
+      if (whereModalPickupTab) {
+        pTab.className = 'py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-ink text-gold';
+        dTab.className = 'py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-muted hover:text-ink';
+        dPanel.classList.add('hidden');
+        pPanel.classList.remove('hidden');
+        if (btnText) btnText.textContent = t('confirmPickup');
+      } else {
+        dTab.className = 'py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-ink text-gold';
+        pTab.className = 'py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-muted hover:text-ink';
+        pPanel.classList.add('hidden');
+        dPanel.classList.remove('hidden');
+        if (btnText) btnText.textContent = t('confirmHere');
+      }
+    }
+
+    function openWhereModal() {
+      loadSavedAddresses();
+      clearWhereError();
+      hideAddressSuggestions();
+      renderSavedAddressesList();
+      const input = document.getElementById('where-search-input');
+      if (input) input.value = selectedDeliveryAddress || '';
+      const toggle = document.getElementById('private-house-toggle');
+      if (toggle) toggle.checked = isPrivateHouse;
+      togglePrivateHouse(isPrivateHouse);
+      switchWhereTab(isPickupMode);
+      const modal = document.getElementById('where-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWhereModal() {
+      hideAddressSuggestions();
+      const modal = document.getElementById('where-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setWhereError(msg) {
+      const input = document.getElementById('where-search-input');
+      const errEl = document.getElementById('where-error');
+      if (!input || !errEl) return;
+      if (msg) {
+        input.classList.add('border-red-500', 'ring-1', 'ring-red-400');
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      } else {
+        input.classList.remove('border-red-500', 'ring-1', 'ring-red-400');
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function clearWhereError() { setWhereError(''); }
+
+    async function confirmWhereSelection() {
+      if (whereModalPickupTab) {
+        isPickupMode = true;
+        saveCartState();
+        renderWhereLabels();
+        updateDeliveryHoursBanner();
+        closeWhereModal();
+        return;
+      }
+
+      const input = document.getElementById('where-search-input');
+      const raw = String(input?.value || '').trim();
+      if (!raw) {
+        setWhereError(t('addressEmpty'));
+        input?.focus();
+        return;
+      }
+
+      const base = stripApartmentPart(raw);
+      const btn = document.getElementById('where-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`${SBIS_WORKER_URL}/check-address`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: base }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.inZone) {
+          setWhereError(data.error || t('addressOutOfZone'));
+          return;
+        }
+        const normalized = data.normalizedAddress || base;
+        selectedDeliveryAddress = buildFullDeliveryAddress(normalized);
+        isPickupMode = false;
+        saveDeliveryAddressToHistory(selectedDeliveryAddress);
+        saveCartState();
+        renderWhereLabels();
+        updateDeliveryHoursBanner();
+        closeWhereModal();
+      } catch (e) {
+        setWhereError(t('addressOutOfZone'));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function togglePrivateHouse(checked) {
+      isPrivateHouse = Boolean(checked);
+      const aptBox = document.getElementById('apartment-fields');
+      if (aptBox) aptBox.classList.toggle('hidden', isPrivateHouse);
+      saveCartState();
+    }
+
+    function openMapPickerModal() {
+      const modal = document.getElementById('map-picker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      setTimeout(() => {
+        if (!leafletMap && window.L) {
+          leafletMap = L.map('map-picker-canvas', { zoomControl: true }).setView([55.1855, 36.645], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap',
+          }).addTo(leafletMap);
+
+          const latLngs = DELIVERY_POLYGON_LON_LAT.map(([lon, lat]) => [lat, lon]);
+          L.polygon(latLngs, {
+            color: '#C59A3D',
+            weight: 2.5,
+            fillColor: '#C59A3D',
+            fillOpacity: 0.16,
+          }).addTo(leafletMap);
+
+          leafletMap.on('moveend', () => {
+            clearTimeout(mapReverseTimer);
+            const c = leafletMap.getCenter();
+            mapReverseTimer = setTimeout(() => reverseGeocodeMapCenter(c.lat, c.lng), 300);
+          });
+        }
+        if (leafletMap) {
+          leafletMap.invalidateSize();
+          const c = leafletMap.getCenter();
+          reverseGeocodeMapCenter(c.lat, c.lng);
+        }
+      }, 60);
+    }
+
+    function closeMapPickerModal() {
+      const modal = document.getElementById('map-picker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function reverseGeocodeMapCenter(lat, lon) {
+      const addrEl = document.getElementById('map-picker-address');
+      const badgeEl = document.getElementById('map-picker-zone-badge');
+      const btnEl = document.getElementById('map-confirm-btn');
+      if (badgeEl) {
+        badgeEl.textContent = '...';
+        badgeEl.className = 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      }
+      try {
+        const res = await fetch(`${SBIS_WORKER_URL}/reverse-geocode`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lat, lon }),
+        });
+        const data = await res.json().catch(() => ({}));
+        mapPickedAddress = data.value || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        mapPickedInZone = Boolean(data.inZone);
+        if (addrEl) addrEl.textContent = mapPickedAddress;
+        if (badgeEl) {
+          badgeEl.textContent = mapPickedInZone ? t('inZoneLabel') : t('outZoneLabel');
+          badgeEl.className = mapPickedInZone
+            ? 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-green-100 text-green-800'
+            : 'shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-red-700';
+        }
+        if (btnEl) btnEl.disabled = !mapPickedInZone;
+      } catch (e) {
+        mapPickedInZone = false;
+        if (btnEl) btnEl.disabled = true;
+      }
+    }
+
+    function confirmMapAddress() {
+      if (!mapPickedInZone || !mapPickedAddress) return;
+      const input = document.getElementById('where-search-input');
+      if (input) input.value = mapPickedAddress;
+      clearWhereError();
+      closeMapPickerModal();
+      if (!isPrivateHouse) document.getElementById('addr-apartment')?.focus();
+    }
 
     function saveCartState() {
       try {
         const hasItems = Object.values(cart).some((q) => Number(q) > 0);
-        if (!hasItems && cutleryQty === 0) {
+        if (!hasItems && cutleryQty === 0 && !selectedDeliveryAddress && !isPickupMode) {
           localStorage.removeItem(STORAGE_KEY_CART);
           return;
         }
@@ -810,6 +1280,8 @@
           selectedFlavors,
           currentOrderNumber,
           isPickupMode,
+          selectedDeliveryAddress,
+          isPrivateHouse,
           paymentMethod,
         }));
       } catch (e) {}
@@ -830,6 +1302,8 @@
         if (data.selectedFlavors && typeof data.selectedFlavors === 'object') selectedFlavors = data.selectedFlavors;
         currentOrderNumber = String(data.currentOrderNumber || '');
         isPickupMode = Boolean(data.isPickupMode);
+        selectedDeliveryAddress = String(data.selectedDeliveryAddress || '');
+        isPrivateHouse = Boolean(data.isPrivateHouse);
         paymentMethod = data.paymentMethod === 'card' ? 'card' : 'cash';
       } catch (e) {}
     }
@@ -884,28 +1358,8 @@
       return valid;
     }
 
-    function setAddressError(msg) {
-      const input = document.getElementById('sbis-customer-address');
-      const errEl = document.getElementById('address-error');
-      if (!input || !errEl) return;
-      if (msg) {
-        input.classList.remove('border-bordergold', 'focus:border-gold');
-        input.classList.add('border-red-500', 'ring-1', 'ring-red-400');
-        errEl.textContent = msg;
-        errEl.classList.remove('hidden');
-      } else {
-        input.classList.remove('border-red-500', 'ring-1', 'ring-red-400');
-        input.classList.add('border-bordergold', 'focus:border-gold');
-        errEl.classList.add('hidden');
-      }
-    }
-
-    function clearAddressError() {
-      setAddressError('');
-    }
-
     function stripApartmentPart(address) {
-      return String(address || '').replace(/,?\s*(кв\.?|квартира|подъезд|под\.?|эт\.?|этаж|домофон).*$/i, '').trim();
+      return String(address || '').replace(/,?\s*(кв\.?|квартира|подъезд|под\.?|эт\.?|этаж|домофон|\(частный дом\)).*$/i, '').trim();
     }
 
     function hideAddressSuggestions() {
@@ -913,7 +1367,7 @@
       if (box) box.classList.add('hidden');
     }
 
-    function handleAddressSuggestInput(value) {
+    function handleWhereSuggestInput(value) {
       const q = stripApartmentPart(value);
       clearTimeout(addressSuggestTimer);
       if (q.length < 3) {
@@ -954,13 +1408,12 @@
           btn.addEventListener('click', () => {
             const chosen = list[Number(btn.dataset.idx)];
             if (!chosen) return;
-            const input = document.getElementById('sbis-customer-address');
-            input.value = `${chosen.value}, кв. `;
-            if (!chosen.inZone) setAddressError(t('addressOutOfZone'));
-            else clearAddressError();
+            const input = document.getElementById('where-search-input');
+            if (input) input.value = chosen.value;
+            if (!chosen.inZone) setWhereError(t('addressOutOfZone'));
+            else clearWhereError();
             hideAddressSuggestions();
-            input.focus();
-            input.setSelectionRange(input.value.length, input.value.length);
+            if (!isPrivateHouse) document.getElementById('addr-apartment')?.focus();
           });
         });
         box.classList.remove('hidden');
@@ -969,50 +1422,47 @@
       }
     }
 
-    function getScrollY() {
-      return Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    function buildFullDeliveryAddress(baseAddress) {
+      const cleanBase = stripApartmentPart(baseAddress);
+      if (isPrivateHouse) return `${cleanBase} (частный дом)`;
+      const parts = [cleanBase];
+      const apt = document.getElementById('addr-apartment')?.value.trim();
+      const floor = document.getElementById('addr-floor')?.value.trim();
+      const entrance = document.getElementById('addr-entrance')?.value.trim();
+      const intercom = document.getElementById('addr-intercom')?.value.trim();
+      if (apt) parts.push(`кв./офис ${apt}`);
+      if (entrance) parts.push(`подъезд ${entrance}`);
+      if (floor) parts.push(`эт. ${floor}`);
+      if (intercom) parts.push(`домофон ${intercom}`);
+      return parts.join(', ');
     }
 
+    function getScrollY() { return Math.max(0, window.scrollY || document.documentElement.scrollTop || 0); }
     function measureCafeInfo() {
       const topBar = document.getElementById('top-bar');
       const h = topBar ? topBar.offsetHeight : 60;
       document.documentElement.style.setProperty('--top-bar-h', `${h}px`);
       document.documentElement.style.setProperty('--sticky-nav-top', `${h}px`);
     }
-
     function setCompactHeader(compact) {
       if (isHeaderCompact === compact) return;
       isHeaderCompact = compact;
       const header = document.getElementById('site-header');
-      if (!header) return;
-      header.classList.toggle('is-compact', compact);
+      if (header) header.classList.toggle('is-compact', compact);
     }
-
     function initScrollHeaderBehavior() {
       lastScrollY = getScrollY();
       let ticking = false;
-
       window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
           const y = getScrollY();
           const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-          if (y >= maxScroll - 24) {
-            lastScrollY = Math.min(y, maxScroll);
-            ticking = false;
-            return;
-          }
-
-          if (y <= 40) {
-            setCompactHeader(false);
-          } else if (y > 90 && y > lastScrollY + 10) {
-            setCompactHeader(true);
-          } else if (y < lastScrollY - 18) {
-            setCompactHeader(false);
-          }
-
+          if (y >= maxScroll - 24) { lastScrollY = Math.min(y, maxScroll); ticking = false; return; }
+          if (y <= 40) setCompactHeader(false);
+          else if (y > 90 && y > lastScrollY + 10) setCompactHeader(true);
+          else if (y < lastScrollY - 18) setCompactHeader(false);
           lastScrollY = y;
           ticking = false;
         });
@@ -1025,69 +1475,44 @@
       const nom = (variant.sbisNom || item.sbisNom || '').trim();
       return nom ? stoplistNoms.has(nom) : false;
     }
-
     function isItemCompletelyStopped(item) {
       if (stoplistIds.has(item.id)) return true;
-      if (Array.isArray(item.variants) && item.variants.length > 0) {
-        return item.variants.every((_, idx) => isVariantStopped(item, idx));
-      }
+      if (Array.isArray(item.variants) && item.variants.length > 0) return item.variants.every((_, idx) => isVariantStopped(item, idx));
       const nom = (item.sbisNom || '').trim();
       return nom ? stoplistNoms.has(nom) : false;
     }
-
     function pruneStoppedItemsFromCart() {
       let removed = false;
       Object.keys(cart).forEach(key => {
         const { id, variantIndex } = parseCartKey(key);
         const item = menuItems.find(i => i.id === id);
-        if (!item || isVariantStopped(item, variantIndex)) {
-          delete cart[key];
-          removed = true;
-        }
+        if (!item || isVariantStopped(item, variantIndex)) { delete cart[key]; removed = true; }
       });
       if (removed) {
-        if (Object.keys(cart).length === 0) {
-          currentOrderNumber = '';
-          cutleryQty = 0;
-          renderCutleryUI();
-        }
-        saveCartState();
-        updateCartUI();
-        renderCartModalItems();
-        showToast(t('stoplistPruned'));
+        if (Object.keys(cart).length === 0) { currentOrderNumber = ''; cutleryQty = 0; renderCutleryUI(); }
+        saveCartState(); updateCartUI(); renderCartModalItems(); showToast(t('stoplistPruned'));
       }
     }
-
     async function loadStoplist() {
-      const nextIds = new Set();
-      const nextNoms = new Set();
-
+      const nextIds = new Set(), nextNoms = new Set();
       try {
         const res = await fetch(`${STOPLIST_JSON_URL}?v=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           (data.ids || []).forEach(id => nextIds.add(Number(id)));
-          (data.sbisNom || []).forEach(nom => {
-            if (nom) nextNoms.add(String(nom).trim());
-          });
+          (data.sbisNom || []).forEach(nom => { if (nom) nextNoms.add(String(nom).trim()); });
         }
       } catch (e) {}
-
       try {
         const res = await fetch(`${SBIS_WORKER_URL}/stoplist`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           (data.ids || []).forEach(id => nextIds.add(Number(id)));
-          (data.sbisNom || []).forEach(nom => {
-            if (nom) nextNoms.add(String(nom).trim());
-          });
+          (data.sbisNom || []).forEach(nom => { if (nom) nextNoms.add(String(nom).trim()); });
         }
       } catch (e) {}
-
-      stoplistIds = nextIds;
-      stoplistNoms = nextNoms;
-      pruneStoppedItemsFromCart();
-      renderMenu();
+      stoplistIds = nextIds; stoplistNoms = nextNoms;
+      pruneStoppedItemsFromCart(); renderMenu();
     }
 
     function parseCartKey(key) {
@@ -1111,20 +1536,14 @@
       return '';
     }
     function generateOrderNumber() { return String(Math.floor(1000 + Math.random() * 9000)); }
-    function ensureOrderNumber() {
-      if (!currentOrderNumber) currentOrderNumber = generateOrderNumber();
-      return currentOrderNumber;
-    }
+    function ensureOrderNumber() { if (!currentOrderNumber) currentOrderNumber = generateOrderNumber(); return currentOrderNumber; }
     function renderOrderNumberBadge() {
       const el = document.getElementById('cart-order-number');
       if (!el) return;
       const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
       el.textContent = entries.length === 0 ? '' : `${t('orderNumberPrefix')} ${ensureOrderNumber()}`;
     }
-    function loadLang() {
-      try { const saved = localStorage.getItem(STORAGE_KEY_LANG); if (saved && UI_TEXT[saved]) return saved; } catch (e) {}
-      return 'ru';
-    }
+    function loadLang() { try { const saved = localStorage.getItem(STORAGE_KEY_LANG); if (saved && UI_TEXT[saved]) return saved; } catch (e) {} return 'ru'; }
     function setLanguage(lang) {
       if (!UI_TEXT[lang] || currentLang === lang) return;
       currentLang = lang;
@@ -1132,15 +1551,9 @@
       try { localStorage.setItem(STORAGE_KEY_LANG, lang); } catch (e) {}
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
       requestAnimationFrame(() => {
-        applyTranslations();
-        renderCategories();
-        renderMenu();
-        renderCartModalItems();
-        renderOrderNumberBadge();
-        renderActiveOrderUI();
-        updateWhatsAppLink();
-        validatePhoneField(false);
-        measureCafeInfo();
+        applyTranslations(); renderCategories(); renderMenu(); renderCartModalItems();
+        renderOrderNumberBadge(); renderActiveOrderUI(); updateWhatsAppLink();
+        validatePhoneField(false); measureCafeInfo();
       });
     }
     function t(key) { return (UI_TEXT[currentLang] && UI_TEXT[currentLang][key]) || UI_TEXT.ru[key] || key; }
@@ -1152,8 +1565,7 @@
     }
     function changeCutleryQty(delta) {
       cutleryQty = Math.max(0, Math.min(MAX_CUTLERY_QTY, cutleryQty + delta));
-      saveCartState();
-      renderCutleryUI(); updateWhatsAppLink();
+      saveCartState(); renderCutleryUI(); updateWhatsAppLink();
     }
     function getCurrentMinutes() { const now = new Date(); return now.getHours() * 60 + now.getMinutes(); }
     function isDeliveryOpenNow() { const m = getCurrentMinutes(); return m >= DELIVERY_OPEN_MINUTES && m <= DELIVERY_CLOSE_MINUTES; }
@@ -1170,25 +1582,6 @@
         banner.classList.add('hidden'); submitBtn.disabled = false;
       }
     }
-    function setDeliveryMode(pickup) {
-      isPickupMode = pickup;
-      const dBtn = document.getElementById('delivery-mode-btn');
-      const pBtn = document.getElementById('pickup-mode-btn');
-      const addrBlock = document.getElementById('address-block');
-      if (pickup) {
-        pBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold';
-        dBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
-        if (addrBlock) addrBlock.classList.add('hidden');
-        hideAddressSuggestions();
-        clearAddressError();
-      } else {
-        dBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold';
-        pBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
-        if (addrBlock) addrBlock.classList.remove('hidden');
-      }
-      saveCartState();
-      updateDeliveryHoursBanner();
-    }
     function setPaymentMethod(method) {
       paymentMethod = method === 'card' ? 'card' : 'cash';
       const cashBtn = document.getElementById('pay-cash-btn');
@@ -1203,8 +1596,7 @@
         cardBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
         changeInput.classList.remove('hidden');
       }
-      saveCartState();
-      updateWhatsAppLink();
+      saveCartState(); updateWhatsAppLink();
     }
     function showSbisStatus(message, isError = false) {
       const box = document.getElementById('sbis-order-status');
@@ -1220,28 +1612,20 @@
       const modal = document.getElementById('order-success-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-    function closeSuccessModal() {
-      const modal = document.getElementById('order-success-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
+    function closeSuccessModal() { const modal = document.getElementById('order-success-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
     function loadActiveOrder() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_ORDER);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.orderNumber) return null;
-        if (parsed.createdAt && Date.now() - parsed.createdAt > ACTIVE_ORDER_TTL_MS) {
-          localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER); return null;
-        }
+        if (parsed.createdAt && Date.now() - parsed.createdAt > ACTIVE_ORDER_TTL_MS) { localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER); return null; }
         return parsed;
       } catch (e) { return null; }
     }
     function saveActiveOrder(orderObj) {
       activeOrder = orderObj;
-      try {
-        if (orderObj) localStorage.setItem(STORAGE_KEY_ACTIVE_ORDER, JSON.stringify(orderObj));
-        else localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER);
-      } catch (e) {}
+      try { if (orderObj) localStorage.setItem(STORAGE_KEY_ACTIVE_ORDER, JSON.stringify(orderObj)); else localStorage.removeItem(STORAGE_KEY_ACTIVE_ORDER); } catch (e) {}
       renderActiveOrderUI();
     }
     function getStatusDotClass(color, isFinal) {
@@ -1251,12 +1635,7 @@
       if (color === 'blue') return 'bg-blue-500' + pulse;
       return 'bg-amber-500' + pulse;
     }
-    function formatTimeHHMM(ts) {
-      if (!ts) return '';
-      const d = new Date(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
+    function formatTimeHHMM(ts) { if (!ts) return ''; const d = new Date(ts); const pad = n => String(n).padStart(2, '0'); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
     function renderActiveOrderUI() {
       const bar = document.getElementById('active-order-bar');
       if (!bar) return;
@@ -1271,29 +1650,15 @@
       document.getElementById('status-modal-label').textContent = activeOrder.statusLabel || t('orderSentTitle');
       document.getElementById('status-modal-dot').className = `w-3.5 h-3.5 rounded-full shrink-0 ${getStatusDotClass(activeOrder.statusColor, activeOrder.isFinal)}`;
       document.getElementById('status-modal-updated').textContent = activeOrder.updatedAt ? formatTimeHHMM(activeOrder.updatedAt) : '';
-      document.getElementById('status-modal-delivery').textContent = activeOrder.deliveryType === 'pickup'
-        ? t('pickupAddressLabel')
-        : `${t('deliveryAddressLabel')} ${activeOrder.address || ''}`;
+      document.getElementById('status-modal-delivery').textContent = activeOrder.deliveryType === 'pickup' ? t('pickupAddressLabel') : `${t('deliveryAddressLabel')} ${activeOrder.address || ''}`;
       document.getElementById('status-modal-total').textContent = `${activeOrder.total || 0} ₽`;
       const itemsBox = document.getElementById('status-modal-items');
       const list = Array.isArray(activeOrder.items) ? activeOrder.items : [];
       itemsBox.innerHTML = list.map(i => `<div class="py-2 flex items-center justify-between gap-2 text-xs"><span class="font-bold text-ink">${i.fullName} × ${i.qty}</span><span class="font-bold text-muted shrink-0">${i.unitPrice === 0 ? t('freeLabel') : `${i.unitPrice * i.qty} ₽`}</span></div>`).join('');
     }
-    function openOrderStatusModal() {
-      if (!activeOrder) return;
-      renderActiveOrderUI();
-      const modal = document.getElementById('order-status-modal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-      refreshActiveOrderStatus(false);
-    }
-    function closeOrderStatusModal() {
-      const modal = document.getElementById('order-status-modal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
-    function dismissActiveOrder() {
-      if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
-      saveActiveOrder(null); closeOrderStatusModal();
-    }
+    function openOrderStatusModal() { if (!activeOrder) return; renderActiveOrderUI(); const modal = document.getElementById('order-status-modal'); modal.classList.remove('hidden'); modal.classList.add('flex'); refreshActiveOrderStatus(false); }
+    function closeOrderStatusModal() { const modal = document.getElementById('order-status-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    function dismissActiveOrder() { if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; } saveActiveOrder(null); closeOrderStatusModal(); }
     async function refreshActiveOrderStatus(manual = false) {
       if (!activeOrder || !activeOrder.saleKey) { if (manual) showToast(t('statusTitle')); return; }
       const btn = document.getElementById('status-refresh-btn');
@@ -1302,10 +1667,8 @@
         const res = await fetch(`${SBIS_WORKER_URL}/order-status?saleKey=${encodeURIComponent(activeOrder.saleKey)}`);
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.statusLabel) {
-          activeOrder.statusLabel = data.statusLabel;
-          activeOrder.statusColor = data.statusColor || 'amber';
-          activeOrder.isFinal = Boolean(data.isFinal);
-          activeOrder.updatedAt = Date.now();
+          activeOrder.statusLabel = data.statusLabel; activeOrder.statusColor = data.statusColor || 'amber';
+          activeOrder.isFinal = Boolean(data.isFinal); activeOrder.updatedAt = Date.now();
           saveActiveOrder(activeOrder);
           if (manual) showToast(data.statusLabel);
           if (activeOrder.isFinal && statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
@@ -1316,39 +1679,32 @@
     function startOrderStatusPolling() {
       if (statusPollTimer) clearInterval(statusPollTimer);
       if (!activeOrder || activeOrder.isFinal || !activeOrder.saleKey) return;
-      statusPollTimer = setInterval(() => {
-        if (!document.hidden && activeOrder && !activeOrder.isFinal) refreshActiveOrderStatus(false);
-      }, 30000);
+      statusPollTimer = setInterval(() => { if (!document.hidden && activeOrder && !activeOrder.isFinal) refreshActiveOrderStatus(false); }, 30000);
     }
+
     async function submitSbisOrder() {
       const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
       if (entries.length === 0) { showSbisStatus(t('cartEmpty'), true); return; }
       const name = document.getElementById('sbis-customer-name').value.trim();
       const phoneInput = document.getElementById('sbis-customer-phone');
       const phone = phoneInput.value.trim();
-      const addrInput = document.getElementById('sbis-customer-address');
-      const rawAddress = addrInput.value.trim();
       const changeFrom = paymentMethod === 'cash' ? document.getElementById('sbis-change-from').value.trim() : '';
       const rawComment = document.getElementById('sbis-customer-comment').value.trim();
       const comment = [changeFrom ? `Сдача с ${changeFrom} ₽` : '', rawComment].filter(Boolean).join(' | ');
 
-      if (!validatePhoneField(true)) {
-        showSbisStatus(t('phoneInvalid'), true);
-        phoneInput.focus();
-        return;
-      }
+      if (!validatePhoneField(true)) { showSbisStatus(t('phoneInvalid'), true); phoneInput.focus(); return; }
       if (!isPickupMode && !isDeliveryOpenNow()) { updateDeliveryHoursBanner(); showSbisStatus(t('deliveryClosedBanner'), true); return; }
       if (isPickupMode && !isPickupOpenNow()) { updateDeliveryHoursBanner(); showSbisStatus(t('pickupClosedBanner'), true); return; }
 
       let address = '';
       if (!isPickupMode) {
-        if (!rawAddress) {
-          setAddressError(t('addressEmpty'));
+        if (!selectedDeliveryAddress) {
           showSbisStatus(t('addressEmpty'), true);
-          addrInput.focus();
+          closeCartModal();
+          openWhereModal();
           return;
         }
-        const baseForCheck = stripApartmentPart(rawAddress);
+        const baseForCheck = stripApartmentPart(selectedDeliveryAddress);
         showSbisStatus(t('addressChecking'), false);
         try {
           const checkRes = await fetch(`${SBIS_WORKER_URL}/check-address`, {
@@ -1358,16 +1714,12 @@
           });
           const checkData = await checkRes.json().catch(() => ({}));
           if (!checkRes.ok || !checkData.ok || !checkData.inZone) {
-            const msg = checkData.error || t('addressOutOfZone');
-            setAddressError(msg);
-            showSbisStatus(msg, true);
-            addrInput.focus();
+            showSbisStatus(checkData.error || t('addressOutOfZone'), true);
             return;
           }
-          address = rawAddress;
-          clearAddressError();
+          address = selectedDeliveryAddress;
+          saveDeliveryAddressToHistory(address);
         } catch (e) {
-          setAddressError(t('addressOutOfZone'));
           showSbisStatus(t('addressOutOfZone'), true);
           return;
         }
@@ -1404,15 +1756,26 @@
         const { sum: sentTotal } = getCartTotals();
         saveActiveOrder({ orderNumber: sentOrderNo, saleKey: data.saleKey || data.orderId || '', total: sentTotal, deliveryType: isPickupMode ? 'pickup' : 'delivery', address: isPickupMode ? '' : address, items: items.map(i => ({ fullName: i.fullName, qty: i.qty, unitPrice: i.unitPrice })), createdAt: Date.now(), statusLabel: t('orderSentTitle'), statusColor: 'amber', isFinal: false, updatedAt: Date.now() });
         cart = {}; cutleryQty = 0; currentOrderNumber = '';
-        localStorage.removeItem(STORAGE_KEY_CART);
+        saveCartState();
         renderCutleryUI(); updateCartUI(); renderMenu(); closeCartModal(); openSuccessModal(sentOrderNo); startOrderStatusPolling();
       } catch (err) {
         showSbisStatus(`${err.message}`, true);
       } finally { btn.disabled = false; btnLabel.textContent = t('sbisSubmit'); }
     }
+
     function applyTranslations() {
       document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === currentLang));
       document.getElementById('ui-brand-title').textContent = t('brand');
+      document.getElementById('ui-where-modal-title').textContent = t('whereTitle');
+      document.getElementById('ui-where-delivery-tab').textContent = t('whereDeliveryTab');
+      document.getElementById('ui-where-pickup-tab').textContent = t('wherePickupTab');
+      document.getElementById('ui-open-map-btn').textContent = t('openMap');
+      document.getElementById('ui-saved-addresses-label').textContent = t('savedAddresses');
+      document.getElementById('ui-private-house-label').textContent = t('privateHouse');
+      document.getElementById('ui-cart-change-btn').textContent = t('changeBtn');
+      document.getElementById('where-search-input').placeholder = t('addressPlaceholder');
+      document.getElementById('ui-map-title').textContent = t('openMap');
+      document.getElementById('ui-map-confirm-btn').textContent = t('confirmHere');
       document.getElementById('search-input').placeholder = t('searchPlaceholder');
       document.getElementById('ui-empty-title').textContent = t('emptyTitle');
       document.getElementById('ui-empty-desc').textContent = t('emptyDesc');
@@ -1439,35 +1802,28 @@
       document.getElementById('ui-success-desc').textContent = t('orderSentDesc');
       document.getElementById('ui-view-status-btn').textContent = t('viewStatusBtn');
       document.getElementById('ui-back-menu-btn').textContent = t('backToMenuBtn');
-      const dBtn = document.getElementById('ui-delivery-btn');
-      const pBtn = document.getElementById('ui-pickup-btn');
       const cashBtn = document.getElementById('ui-pay-cash-btn');
       const cardBtn = document.getElementById('ui-pay-card-btn');
-      if (dBtn) dBtn.textContent = t('deliveryBtn');
-      if (pBtn) pBtn.textContent = t('pickupBtn');
       if (cashBtn) cashBtn.textContent = t('payCash');
       if (cardBtn) cardBtn.textContent = t('payCard');
       document.getElementById('sbis-customer-name').placeholder = t('namePlaceholder');
       document.getElementById('sbis-customer-phone').placeholder = t('phonePlaceholder');
-      document.getElementById('sbis-customer-address').placeholder = t('addressPlaceholder');
       document.getElementById('sbis-change-from').placeholder = t('changePlaceholder');
       document.getElementById('sbis-customer-comment').placeholder = t('commentPlaceholder');
+      renderWhereLabels();
       updateDeliveryHoursBanner(); renderCutleryUI(); renderOrderNumberBadge();
     }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       document.getElementById('toast-text').textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
+      el.classList.remove('hidden'); clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
     function renderCategories() {
       const container = document.getElementById('category-tabs');
-      container.innerHTML = CATEGORIES.map(cat => {
-        const active = cat.id === activeCategoryId;
-        return `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${active ? 'bg-ink text-gold border-gold shadow-sm' : 'bg-surface text-ink border-bordergold hover:border-gold'}">${cat[currentLang] || cat.ru}</button>`;
-      }).join('');
+      container.innerHTML = CATEGORIES.map(cat => `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${cat.id === activeCategoryId ? 'bg-ink text-gold border-gold shadow-sm' : 'bg-surface text-ink border-bordergold hover:border-gold'}">${cat[currentLang] || cat.ru}</button>`).join('');
     }
     function selectCategory(catId) { activeCategoryId = catId; renderCategories(); renderMenu(); }
     function handleSearch(val) { searchQuery = val.trim().toLowerCase(); document.getElementById('search-clear').classList.toggle('hidden', !searchQuery); renderMenu(); }
@@ -1524,9 +1880,7 @@
         const mediaHtml = versionedSrc
           ? `<div class="w-full h-full relative select-none media-protected" oncontextmenu="return false;"><img src="${versionedSrc}" alt="${name}" draggable="false" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover pointer-events-none select-none media-protected" /><div class="hidden w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div><div class="absolute inset-0" aria-hidden="true"></div></div>`
           : `<div class="flex w-full h-full items-center justify-center text-4xl select-none">${item.icon}</div>`;
-        const priceHtml = isFreeDrink
-          ? `<span class="text-sm font-extrabold text-gold-dark whitespace-nowrap">${t('freeLabel')} <span class="line-through text-muted text-xs font-normal">${activeVar.price} ₽</span></span>`
-          : `<span class="text-base font-extrabold text-ink whitespace-nowrap">${activeVar.price} ₽</span>`;
+        const priceHtml = isFreeDrink ? `<span class="text-sm font-extrabold text-gold-dark whitespace-nowrap">${t('freeLabel')} <span class="line-through text-muted text-xs font-normal">${activeVar.price} ₽</span></span>` : `<span class="text-base font-extrabold text-ink whitespace-nowrap">${activeVar.price} ₽</span>`;
         const flavorsHtml = hasFlavors ? `<div class="flex items-center gap-1 overflow-x-auto no-scrollbar mt-2 pb-0.5">${item.flavors.map((fl, idx) => `<button type="button" onclick="selectFlavor(${item.id}, ${idx})" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border transition whitespace-nowrap ${idx === activeFlavorIdx ? 'bg-ink text-gold border-gold' : 'bg-cream text-ink border-bordergold hover:border-gold'}">${fl[currentLang] || fl.ru}</button>`).join('')}</div>` : '';
         const variantsHtml = hasVariants ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${item.variants.map((vr, idx) => `<button type="button" onclick="selectVariant(${item.id}, ${idx})" ${isVariantStopped(item, idx) ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${isVariantStopped(item, idx) ? 'bg-gray-100 text-muted/50 border-bordergold/50 line-through cursor-not-allowed' : (idx === activeVarIdx ? 'bg-ink text-gold border-gold' : 'bg-cream text-ink border-bordergold hover:border-gold')}">${vr.label}</button>`).join('')}</div>` : '';
         return `<article class="bg-surface border ${itemStopped ? 'border-bordergold/60 opacity-75' : 'border-bordergold hover:border-gold hover:shadow-md'} rounded-2xl p-3.5 flex gap-3.5 shadow-sm transition animate-fade-up"><div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-bordergold bg-gradient-to-br from-amber-100 to-orange-50 relative">${mediaHtml}${item.badge ? `<span class="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/90 text-gold border border-gold/60 z-10 pointer-events-none">${t('hit')}</span>` : ''}</div><div class="flex-1 min-w-0 flex flex-col justify-between"><div><span class="text-[10px] font-bold uppercase tracking-wider text-gold-dark">${catName}</span><h3 class="font-serif text-base font-bold text-ink leading-snug mt-0.5">${name}</h3><p onclick="toggleDesc(${item.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDesc(${item.id});}" class="text-xs text-muted mt-1 leading-relaxed cursor-pointer select-none ${isExpanded ? '' : 'line-clamp-2'}">${desc}</p>${flavorsHtml}${variantsHtml}</div><div class="mt-2.5 flex items-center justify-between gap-2">${priceHtml}${qty > 0 ? `<div class="inline-flex items-center gap-1.5 bg-gold-soft rounded-xl p-1 border border-gold/40"><button type="button" onclick="changeCartQty('${cartKey}', -1)" class="w-7 h-7 rounded-lg bg-surface text-ink font-bold hover:bg-white transition flex items-center justify-center">−</button><span class="w-5 text-center text-xs font-bold text-ink">${qty}</span><button type="button" onclick="changeCartQty('${cartKey}', 1)" class="w-7 h-7 rounded-lg bg-ink text-gold font-bold hover:opacity-90 transition flex items-center justify-center">+</button></div>` : (activeStopped ? `<span class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg whitespace-nowrap">${t('stopLabel')}</span>` : `<button type="button" onclick="changeCartQty('${cartKey}', 1)" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ink text-gold font-bold text-lg hover:bg-gold hover:text-ink border border-gold/40 transition" aria-label="Add ${name}">+</button>`)}</div></div></article>`;
@@ -1534,77 +1888,48 @@
     }
     function changeCartQty(key, delta) {
       const normalizedKey = String(key).includes('__') ? String(key) : makeCartKey(key, 0, 0);
-      if (delta > 0) {
-        const { id, variantIndex } = parseCartKey(normalizedKey);
-        const item = menuItems.find(i => i.id === id);
-        if (item && isVariantStopped(item, variantIndex)) {
-          showToast(t('stopLabel'));
-          return;
-        }
-      }
+      if (delta > 0) { const { id, variantIndex } = parseCartKey(normalizedKey); const item = menuItems.find(i => i.id === id); if (item && isVariantStopped(item, variantIndex)) { showToast(t('stopLabel')); return; } }
       const next = (cart[normalizedKey] || 0) + delta;
       if (next <= 0) delete cart[normalizedKey]; else cart[normalizedKey] = next;
       if (Object.keys(cart).length === 0) { currentOrderNumber = ''; cutleryQty = 0; renderCutleryUI(); } else ensureOrderNumber();
-      saveCartState();
-      updateCartUI(); renderMenu(); renderCartModalItems();
+      saveCartState(); updateCartUI(); renderMenu(); renderCartModalItems();
     }
     function changeCartItemVariant(oldKey, newVariantIndex) {
-      const { id, variantIndex: oldIdx, flavorIndex } = parseCartKey(oldKey);
-      const newIdx = Number(newVariantIndex);
-      if (oldIdx === newIdx) return;
-      const qty = cart[oldKey] || 0; if (qty <= 0) return;
-      delete cart[oldKey];
-      const newKey = makeCartKey(id, newIdx, flavorIndex);
-      cart[newKey] = (cart[newKey] || 0) + qty;
-      selectedVariants[id] = newIdx;
-      saveCartState();
-      updateCartUI(); renderMenu(); renderCartModalItems();
+      const { id, variantIndex: oldIdx, flavorIndex } = parseCartKey(oldKey); const newIdx = Number(newVariantIndex); if (oldIdx === newIdx) return;
+      const qty = cart[oldKey] || 0; if (qty <= 0) return; delete cart[oldKey];
+      const newKey = makeCartKey(id, newIdx, flavorIndex); cart[newKey] = (cart[newKey] || 0) + qty; selectedVariants[id] = newIdx;
+      saveCartState(); updateCartUI(); renderMenu(); renderCartModalItems();
     }
     function changeCartItemFlavor(oldKey, newFlavorIndex) {
-      const { id, variantIndex, flavorIndex: oldFlavorIdx } = parseCartKey(oldKey);
-      const newFlavorIdx = Number(newFlavorIndex);
-      if (oldFlavorIdx === newFlavorIdx) return;
-      const qty = cart[oldKey] || 0; if (qty <= 0) return;
-      delete cart[oldKey];
-      const newKey = makeCartKey(id, variantIndex, newFlavorIdx);
-      cart[newKey] = (cart[newKey] || 0) + qty;
-      selectedFlavors[id] = newFlavorIdx;
-      saveCartState();
-      updateCartUI(); renderMenu(); renderCartModalItems();
+      const { id, variantIndex, flavorIndex: oldFlavorIdx } = parseCartKey(oldKey); const newFlavorIdx = Number(newFlavorIndex); if (oldFlavorIdx === newFlavorIdx) return;
+      const qty = cart[oldKey] || 0; if (qty <= 0) return; delete cart[oldKey];
+      const newKey = makeCartKey(id, variantIndex, newFlavorIdx); cart[newKey] = (cart[newKey] || 0) + qty; selectedFlavors[id] = newFlavorIdx;
+      saveCartState(); updateCartUI(); renderMenu(); renderCartModalItems();
     }
     function getCartTotals() {
-      const hasMainOrder = hasMainOrderInCart();
-      let count = 0, sum = 0;
-      Object.entries(cart).forEach(([key, qty]) => {
-        const { id, variantIndex } = parseCartKey(key);
-        const item = menuItems.find(i => i.id === id);
-        if (item) { count += qty; sum += getEffectiveUnitPrice(item, hasMainOrder, variantIndex) * qty; }
-      });
+      const hasMainOrder = hasMainOrderInCart(); let count = 0, sum = 0;
+      Object.entries(cart).forEach(([key, qty]) => { const { id, variantIndex } = parseCartKey(key); const item = menuItems.find(i => i.id === id); if (item) { count += qty; sum += getEffectiveUnitPrice(item, hasMainOrder, variantIndex) * qty; } });
       return { count, sum };
     }
     function buildOrderText() {
-      const orderNo = ensureOrderNumber();
-      const hasMainOrder = hasMainOrderInCart();
-      const lines = [`Заказ (Самсахона №1, Балабаново) · № ${orderNo}`];
-      let total = 0;
+      const orderNo = ensureOrderNumber(); const hasMainOrder = hasMainOrderInCart();
+      const lines = [`Заказ (Самсахона №1, Балабаново) · № ${orderNo}`]; let total = 0;
       Object.entries(cart).forEach(([key, qty]) => {
-        const { id, variantIndex, flavorIndex } = parseCartKey(key);
-        const item = menuItems.find(i => i.id === id);
+        const { id, variantIndex, flavorIndex } = parseCartKey(key); const item = menuItems.find(i => i.id === id);
         if (item) {
-          const { variant } = getItemVariant(item, variantIndex);
-          const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
+          const { variant } = getItemVariant(item, variantIndex); const unitPrice = getEffectiveUnitPrice(item, hasMainOrder, variantIndex);
           const lineSum = unitPrice * qty; total += lineSum;
           const ruName = item.name.ru, langName = item.name[currentLang] || ruName;
           const namePart = currentLang !== 'ru' && langName !== ruName ? `${ruName} (${langName})` : ruName;
           let flavorPart = '';
           if (Array.isArray(item.flavors) && item.flavors.length > 0) {
-            const safeIdx = Math.max(0, Math.min(item.flavors.length - 1, flavorIndex));
-            const fl = item.flavors[safeIdx];
+            const safeIdx = Math.max(0, Math.min(item.flavors.length - 1, flavorIndex)); const fl = item.flavors[safeIdx];
             flavorPart = currentLang !== 'ru' && fl[currentLang] !== fl.ru ? ` — ${fl.ru} (${fl[currentLang]})` : ` — ${fl.ru}`;
           }
           lines.push(`• ${namePart}${flavorPart}${variant.label ? ` (${variant.label})` : ''} × ${qty} — ${unitPrice === 0 ? 'Бесплатно' : `${lineSum} ₽`}`);
         }
       });
+      lines.push(isPickupMode ? `Самовывоз: ${PICKUP_CAFE_ADDRESS}` : `Доставка: ${selectedDeliveryAddress || 'уточняется'}`);
       lines.push(cutleryQty > 0 ? `Приборы и сервировка: ${cutleryQty} чел.` : 'Приборы и сервировка: не нужны');
       const changeInput = document.getElementById('sbis-change-from');
       const changeVal = (paymentMethod === 'cash' && changeInput) ? changeInput.value.trim() : '';
@@ -1627,9 +1952,8 @@
       renderActiveOrderUI(); renderOrderNumberBadge(); updateWhatsAppLink();
     }
     function openCartModal() {
-      ensureOrderNumber(); renderCutleryUI(); renderCartModalItems(); renderOrderNumberBadge(); updateWhatsAppLink();
+      ensureOrderNumber(); renderCutleryUI(); renderCartModalItems(); renderOrderNumberBadge(); renderWhereLabels(); updateWhatsAppLink();
       document.getElementById('sbis-order-status').classList.add('hidden');
-      setDeliveryMode(isPickupMode);
       setPaymentMethod(paymentMethod);
       updateDeliveryHoursBanner();
       loadStoplist();
@@ -1637,7 +1961,6 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
     function closeCartModal() {
-      hideAddressSuggestions();
       const modal = document.getElementById('cart-modal');
       modal.classList.add('hidden'); modal.classList.remove('flex');
     }
@@ -1664,34 +1987,37 @@
     }
     function clearCart() {
       cart = {}; cutleryQty = 0; currentOrderNumber = '';
-      localStorage.removeItem(STORAGE_KEY_CART);
+      saveCartState();
       renderCutleryUI(); updateCartUI(); renderMenu(); closeCartModal(); showToast(t('toastCartCleared'));
     }
     function copyTextToClipboard(text, toastMessage) {
       const ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(toastMessage || t('toastCopied')); } catch (e) {}
+      try { document.execCommand('copy'); showToast(toastMessage || 'Скопировано'); } catch (e) {}
       document.body.removeChild(ta);
     }
-    function handleMaxClick() { copyTextToClipboard(buildOrderText(), t('toastCopiedForMax')); }
+    function handleMaxClick() { copyTextToClipboard(buildOrderText(), 'Заказ скопирован — вставьте в MAX'); }
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#address-block')) hideAddressSuggestions();
     });
+    document.getElementById('where-modal').addEventListener('click', e => { if (e.target.id === 'where-modal') closeWhereModal(); });
+    document.getElementById('map-picker-modal').addEventListener('click', e => { if (e.target.id === 'map-picker-modal') closeMapPickerModal(); });
     document.getElementById('cart-modal').addEventListener('click', e => { if (e.target.id === 'cart-modal') closeCartModal(); });
     document.getElementById('order-status-modal').addEventListener('click', e => { if (e.target.id === 'order-status-modal') closeOrderStatusModal(); });
 
     window.addEventListener('resize', measureCafeInfo);
     window.addEventListener('DOMContentLoaded', () => {
       activeOrder = loadActiveOrder();
+      loadSavedAddresses();
       loadCartState();
       applyTranslations();
       renderCategories();
       renderMenu();
       updateCartUI();
       renderActiveOrderUI();
-      setDeliveryMode(isPickupMode);
+      renderWhereLabels();
       setPaymentMethod(paymentMethod);
       measureCafeInfo();
       initScrollHeaderBehavior();
@@ -1704,3 +2030,4 @@
   </script>
 </body>
 </html>
+Displaying index.html.
