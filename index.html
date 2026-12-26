@@ -429,14 +429,20 @@
               <p id="phone-error" class="hidden text-[11px] font-bold text-red-600 px-1"></p>
             </div>
 
-            <div id="address-block" class="space-y-1">
+            <div id="address-block" class="relative space-y-1">
               <input
                 id="sbis-customer-address"
                 type="text"
-                placeholder="Город/деревня, улица, дом, подъезд, кв."
-                oninput="clearAddressError()"
+                autocomplete="off"
+                placeholder="Улица и дом (например: Маркса 50, Гагарина 5)"
+                oninput="clearAddressError(); handleAddressSuggestInput(this.value);"
+                onfocus="handleAddressSuggestInput(this.value)"
                 class="w-full px-3 py-2 rounded-xl bg-surface border border-bordergold text-xs sm:text-sm text-ink placeholder:text-muted focus:outline-none focus:border-gold transition"
               />
+              <div
+                id="address-suggestions"
+                class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-surface border border-gold rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-bordergold/60"
+              ></div>
               <p id="address-error" class="hidden text-[11px] font-bold text-red-600 px-1"></p>
             </div>
 
@@ -582,10 +588,11 @@
         deliveryBtn: 'Доставка', pickupBtn: 'Самовывоз', namePlaceholder: 'Ваше имя',
         phonePlaceholder: 'Телефон (+7 999 123-45-67)',
         phoneInvalid: 'Номер введён неправильно. Укажите 11 цифр, например +7 999 123-45-67',
-        addressPlaceholder: 'Город/деревня, улица, дом, подъезд, кв.',
+        addressPlaceholder: 'Улица и дом (например: Маркса 50, Гагарина 5)',
         addressEmpty: 'Укажите адрес доставки или выберите «Самовывоз».',
         addressChecking: 'Проверяем адрес по зоне доставки...',
-        addressOutOfZone: 'Этот адрес вне зоны доставки. Проверьте город/деревню, улицу и дом.',
+        addressOutOfZone: 'Этот адрес вне зоны доставки. Выберите другой адрес в списке.',
+        inZoneLabel: 'В зоне', outZoneLabel: 'Вне зоны',
         payCash: 'Наличными', payCard: 'Картой / перевод',
         changePlaceholder: 'Сдача с суммы (например, 5000 — необязательно)',
         commentPlaceholder: 'Комментарий к заказу (необязательно)',
@@ -617,10 +624,11 @@
         deliveryBtn: 'Delivery', pickupBtn: 'Pickup', namePlaceholder: 'Your name',
         phonePlaceholder: 'Phone (+7 999 123-45-67)',
         phoneInvalid: 'Invalid phone number. Enter 11 digits, e.g. +7 999 123-45-67',
-        addressPlaceholder: 'City/village, street, building, entrance, apt.',
+        addressPlaceholder: 'Street and house (e.g. Marksa 50, Gagarina 5)',
         addressEmpty: 'Enter a delivery address or choose Pickup.',
         addressChecking: 'Checking delivery zone...',
         addressOutOfZone: 'This address is outside the delivery zone.',
+        inZoneLabel: 'In zone', outZoneLabel: 'Outside',
         payCash: 'Cash', payCard: 'Card / transfer',
         changePlaceholder: 'Change from (e.g. 5000 — optional)', commentPlaceholder: 'Order comment (optional)',
         deliveryClosedBanner: 'Delivery orders: 10:00–19:30. You can choose pickup (09:00–20:00) or call the cafe.',
@@ -651,10 +659,11 @@
         deliveryBtn: 'Giao hàng', pickupBtn: 'Tự đến lấy', namePlaceholder: 'Tên của bạn',
         phonePlaceholder: 'Số điện thoại (+7 999 123-45-67)',
         phoneInvalid: 'Số điện thoại không hợp lệ. Nhập 11 số, vd: +7 999 123-45-67',
-        addressPlaceholder: 'Thành phố/làng, đường, số nhà, căn hộ',
+        addressPlaceholder: 'Đường và số nhà (vd: Marksa 50, Gagarina 5)',
         addressEmpty: 'Nhập địa chỉ giao hàng hoặc chọn Tự đến lấy.',
         addressChecking: 'Đang kiểm tra khu vực giao...',
         addressOutOfZone: 'Địa chỉ nằm ngoài khu vực giao hàng.',
+        inZoneLabel: 'Trong vùng', outZoneLabel: 'Ngoài vùng',
         payCash: 'Tiền mặt', payCard: 'Thẻ / chuyển khoản',
         changePlaceholder: 'Tiền thối từ (vd: 5000 — tùy chọn)', commentPlaceholder: 'Ghi chú đơn hàng (tùy chọn)',
         deliveryClosedBanner: 'Nhận giao hàng: 10:00–19:30. Bạn có thể chọn tự đến lấy (09:00–20:00) hoặc gọi quán.',
@@ -685,10 +694,11 @@
         deliveryBtn: 'Yetkazish', pickupBtn: 'Olib ketish', namePlaceholder: 'Ismingiz',
         phonePlaceholder: 'Telefon (+7 999 123-45-67)',
         phoneInvalid: 'Telefon raqami noto‘g‘ri. 11 ta raqam kiriting, masalan +7 999 123-45-67',
-        addressPlaceholder: 'Shahar/qishloq, ko‘cha, uy, kirish, xonadon',
+        addressPlaceholder: 'Ko‘cha va uy (masalan: Marksa 50, Gagarina 5)',
         addressEmpty: 'Yetkazish manzilini kiriting yoki Olib ketishni tanlang.',
         addressChecking: 'Yetkazish hududi tekshirilmoqda...',
         addressOutOfZone: 'Bu manzil yetkazish hududidan tashqarida.',
+        inZoneLabel: 'Hududda', outZoneLabel: 'Tashqarida',
         payCash: 'Naqd pul', payCard: 'Karta / o‘tkazma',
         changePlaceholder: 'Qaytim summasi (masalan, 5000 — ixtiyoriy)', commentPlaceholder: 'Buyurtma izohi (ixtiyoriy)',
         deliveryClosedBanner: 'Yetkazib berish: 10:00–19:30. Olib ketishni tanlashingiz (09:00–20:00) yoki qo‘ng‘iroq qilishingiz mumkin.',
@@ -781,6 +791,7 @@
     let isPickupMode = false;
     let paymentMethod = 'cash';
 
+    let addressSuggestTimer = null;
     let lastScrollY = 0;
     let isHeaderCompact = false;
 
@@ -891,6 +902,71 @@
 
     function clearAddressError() {
       setAddressError('');
+    }
+
+    function stripApartmentPart(address) {
+      return String(address || '').replace(/,?\s*(кв\.?|квартира|подъезд|под\.?|эт\.?|этаж|домофон).*$/i, '').trim();
+    }
+
+    function hideAddressSuggestions() {
+      const box = document.getElementById('address-suggestions');
+      if (box) box.classList.add('hidden');
+    }
+
+    function handleAddressSuggestInput(value) {
+      const q = stripApartmentPart(value);
+      clearTimeout(addressSuggestTimer);
+      if (q.length < 3) {
+        hideAddressSuggestions();
+        return;
+      }
+      addressSuggestTimer = setTimeout(() => fetchAddressSuggestions(q), 250);
+    }
+
+    async function fetchAddressSuggestions(query) {
+      const box = document.getElementById('address-suggestions');
+      if (!box) return;
+      try {
+        const res = await fetch(`${SBIS_WORKER_URL}/suggest-address`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const list = Array.isArray(data.suggestions) ? data.suggestions : [];
+        if (!list.length) {
+          hideAddressSuggestions();
+          return;
+        }
+        box.innerHTML = list.map((s, idx) => `
+          <button
+            type="button"
+            data-idx="${idx}"
+            class="w-full text-left px-3 py-2 text-xs hover:bg-cream flex items-center justify-between gap-2 transition"
+          >
+            <span class="font-bold text-ink">${s.value}</span>
+            <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+              s.inZone ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'
+            }">${s.inZone ? t('inZoneLabel') : t('outZoneLabel')}</span>
+          </button>
+        `).join('');
+        box.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const chosen = list[Number(btn.dataset.idx)];
+            if (!chosen) return;
+            const input = document.getElementById('sbis-customer-address');
+            input.value = `${chosen.value}, кв. `;
+            if (!chosen.inZone) setAddressError(t('addressOutOfZone'));
+            else clearAddressError();
+            hideAddressSuggestions();
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+          });
+        });
+        box.classList.remove('hidden');
+      } catch (e) {
+        hideAddressSuggestions();
+      }
     }
 
     function getScrollY() {
@@ -1103,6 +1179,7 @@
         pBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold';
         dBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink';
         if (addrBlock) addrBlock.classList.add('hidden');
+        hideAddressSuggestions();
         clearAddressError();
       } else {
         dBtn.className = 'py-1.5 rounded-lg text-xs font-bold transition bg-ink text-gold';
@@ -1271,12 +1348,13 @@
           addrInput.focus();
           return;
         }
+        const baseForCheck = stripApartmentPart(rawAddress);
         showSbisStatus(t('addressChecking'), false);
         try {
           const checkRes = await fetch(`${SBIS_WORKER_URL}/check-address`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ address: rawAddress }),
+            body: JSON.stringify({ address: baseForCheck }),
           });
           const checkData = await checkRes.json().catch(() => ({}));
           if (!checkRes.ok || !checkData.ok || !checkData.inZone) {
@@ -1286,7 +1364,7 @@
             addrInput.focus();
             return;
           }
-          address = checkData.normalizedAddress || rawAddress;
+          address = rawAddress;
           clearAddressError();
         } catch (e) {
           setAddressError(t('addressOutOfZone'));
@@ -1558,7 +1636,11 @@
       const modal = document.getElementById('cart-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-    function closeCartModal() { const modal = document.getElementById('cart-modal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    function closeCartModal() {
+      hideAddressSuggestions();
+      const modal = document.getElementById('cart-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
     function renderCartModalItems() {
       const list = document.getElementById('cart-items-list');
       const entries = Object.entries(cart);
@@ -1594,6 +1676,9 @@
     }
     function handleMaxClick() { copyTextToClipboard(buildOrderText(), t('toastCopiedForMax')); }
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#address-block')) hideAddressSuggestions();
+    });
     document.getElementById('cart-modal').addEventListener('click', e => { if (e.target.id === 'cart-modal') closeCartModal(); });
     document.getElementById('order-status-modal').addEventListener('click', e => { if (e.target.id === 'order-status-modal') closeOrderStatusModal(); });
 
