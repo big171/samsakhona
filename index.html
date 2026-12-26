@@ -479,7 +479,7 @@
 
       <div class="relative flex-1 bg-cream">
         <div id="map-picker-canvas" class="w-full h-full z-0"></div>
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+        <div id="map-center-pin" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
           <div class="-translate-y-4 flex flex-col items-center">
             <div class="w-9 h-9 rounded-full bg-ink border-2 border-gold text-gold flex items-center justify-center text-base shadow-xl">📍</div>
             <div class="w-2.5 h-2.5 rounded-full bg-ink/50 mt-0.5"></div>
@@ -1225,8 +1225,9 @@
               const polygon = new ymaps.Polygon([latLngs], {}, {
                 fillColor: '#C59A3D',
                 fillOpacity: 0.16,
-                strokeColor: '#C59A3D',
-                strokeWidth: 2.5,
+                strokeColor: '#9E7725',
+                strokeWidth: 3.5,
+                outline: true,
               });
               yandexMap.geoObjects.add(polygon);
 
@@ -1236,6 +1237,8 @@
                 mapReverseTimer = setTimeout(() => reverseGeocodeMapCenter(lat, lon), 300);
               });
             }
+            const pinEl = document.getElementById('map-center-pin');
+            if (pinEl) pinEl.classList.add('hidden');
             yandexMap.container.fitToViewport();
             const [lat, lon] = yandexMap.getCenter();
             reverseGeocodeMapCenter(lat, lon);
@@ -1244,6 +1247,9 @@
         });
         return;
       }
+
+      const pinEl = document.getElementById('map-center-pin');
+      if (pinEl) pinEl.classList.remove('hidden');
 
       setTimeout(() => {
         if (!leafletMap && window.L) {
