@@ -209,9 +209,12 @@
       padding: 1px 6px !important;
       border-radius: 6px 0 0 0 !important;
     }
-    /* Убираем двойной тап для зума на всём сайте */
-    html, body {
+    /* Убираем двойной тап для зума на всём сайте (кроме карты) */
+    html, body, button, a, input, select, textarea, article, nav, header, footer {
       touch-action: manipulation;
+    }
+    #map-picker-canvas, #map-picker-canvas * {
+      touch-action: auto;
     }
 
     /* Убираем авто-зум на iPhone при нажатии на поля ввода и выпадающие списки */
@@ -481,7 +484,7 @@
         <div id="map-picker-canvas" class="w-full h-full z-0"></div>
         <div id="map-center-pin" class="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
           <div class="-translate-y-4 flex flex-col items-center">
-            <div class="w-9 h-9 rounded-full bg-ink border-2 border-gold text-gold flex items-center justify-center text-base shadow-xl">📍</div>
+            <div class="w-10 h-10 rounded-full bg-ink border-2 border-gold text-gold flex items-center justify-center text-lg shadow-xl">🛵</div>
             <div class="w-2.5 h-2.5 rounded-full bg-ink/50 mt-0.5"></div>
           </div>
         </div>
@@ -1008,6 +1011,7 @@
 
     let addressSuggestTimer = null;
     let yandexMap = null;
+    let yandexPlacemark = null;
     let leafletMap = null;
     let mapPickedAddress = '';
     let mapPickedInZone = false;
@@ -1210,6 +1214,9 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
+      const pinEl = document.getElementById('map-center-pin');
+      if (pinEl) pinEl.classList.remove('hidden');
+
       const latLngs = DELIVERY_POLYGON_LON_LAT.map(([lon, lat]) => [lat, lon]);
 
       if (window.ymaps && typeof ymaps.ready === 'function') {
@@ -1231,14 +1238,18 @@
               });
               yandexMap.geoObjects.add(polygon);
 
+              yandexPlacemark = new ymaps.Placemark(yandexMap.getCenter(), {}, {
+                preset: 'islands#redDotIcon',
+              });
+              yandexMap.geoObjects.add(yandexPlacemark);
+
               yandexMap.events.add('actionend', () => {
                 clearTimeout(mapReverseTimer);
                 const [lat, lon] = yandexMap.getCenter();
+                if (yandexPlacemark) yandexPlacemark.geometry.setCoordinates([lat, lon]);
                 mapReverseTimer = setTimeout(() => reverseGeocodeMapCenter(lat, lon), 300);
               });
             }
-            const pinEl = document.getElementById('map-center-pin');
-            if (pinEl) pinEl.classList.add('hidden');
             yandexMap.container.fitToViewport();
             const [lat, lon] = yandexMap.getCenter();
             reverseGeocodeMapCenter(lat, lon);
@@ -2068,6 +2079,23 @@
     document.getElementById('map-picker-modal').addEventListener('click', e => { if (e.target.id === 'map-picker-modal') closeMapPickerModal(); });
     document.getElementById('cart-modal').addEventListener('click', e => { if (e.target.id === 'cart-modal') closeCartModal(); });
     document.getElementById('order-status-modal').addEventListener('click', e => { if (e.target.id === 'order-status-modal') closeOrderStatusModal(); });
+
+    // Жёстко гасим double-tap zoom на мобильных (кроме карты и полей ввода)
+    let lastTouchEndTime = 0;
+    document.addEventListener('touchend', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#map-picker-canvas')) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const now = Date.now();
+      if (now - lastTouchEndTime <= 320) {
+        e.preventDefault();
+      }
+      lastTouchEndTime = now;
+    }, { passive: false });
+
+    document.addEventListener('dblclick', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#map-picker-canvas')) return;
+      e.preventDefault();
+    }, { passive: false });
 
     window.addEventListener('resize', measureCafeInfo);
     window.addEventListener('DOMContentLoaded', () => {
