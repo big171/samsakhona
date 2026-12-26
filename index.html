@@ -1259,9 +1259,6 @@
         return;
       }
 
-      const pinEl = document.getElementById('map-center-pin');
-      if (pinEl) pinEl.classList.remove('hidden');
-
       setTimeout(() => {
         if (!leafletMap && window.L) {
           leafletMap = L.map('map-picker-canvas', { zoomControl: true, attributionControl: true }).setView([55.1855, 36.645], 13);
