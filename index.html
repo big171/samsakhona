@@ -192,6 +192,40 @@
       transition: top 0.2s ease;
     }
 
+    .where-badge-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(243, 200, 105, 0.24), rgba(197, 154, 61, 0.08));
+      border: 1px solid rgba(243, 200, 105, 0.72);
+      color: #F3C869;
+      box-shadow: 0 0 14px rgba(197, 154, 61, 0.22);
+    }
+
+    .where-badge-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .where-badge-icon--cart {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      background: linear-gradient(145deg, rgba(197, 154, 61, 0.2), rgba(158, 119, 37, 0.08));
+      border: 1px solid rgba(197, 154, 61, 0.55);
+      color: #9E7725;
+      box-shadow: none;
+    }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -209,7 +243,6 @@
       padding: 1px 6px !important;
       border-radius: 6px 0 0 0 !important;
     }
-    /* Убираем двойной тап для зума на всём сайте (кроме карты) */
     html, body, button, a, input, select, textarea, article, nav, header, footer {
       touch-action: manipulation;
     }
@@ -217,7 +250,6 @@
       touch-action: auto;
     }
 
-    /* Убираем авто-зум на iPhone при нажатии на поля ввода и выпадающие списки */
     input, select, textarea {
       font-size: 16px !important;
     }
@@ -308,9 +340,9 @@
           <button
             type="button"
             onclick="openWhereModal()"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-gold/60 text-cream transition max-w-full"
+            class="inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-gold/60 text-cream transition max-w-full shadow-lg"
           >
-            <span class="text-gold text-sm">📍</span>
+            <span id="header-where-icon" class="where-badge-icon" aria-hidden="true"></span>
             <span class="text-left min-w-0">
               <span id="header-where-sub" class="block text-[10px] uppercase tracking-wider text-gold font-bold leading-none">
                 Рассчитаем время
@@ -579,11 +611,14 @@
             <button
               type="button"
               onclick="closeCartModal(); openWhereModal();"
-              class="w-full px-3 py-2.5 rounded-xl bg-surface border border-bordergold hover:border-gold flex items-center justify-between gap-2 text-left transition"
+              class="w-full px-3 py-2.5 rounded-xl bg-surface border border-bordergold hover:border-gold flex items-center justify-between gap-2.5 text-left transition"
             >
-              <span class="min-w-0">
-                <span id="cart-where-mode" class="block text-[10px] font-bold uppercase text-gold-dark">Доставка</span>
-                <span id="cart-where-address" class="block text-xs sm:text-sm font-extrabold text-ink truncate">Укажите адрес доставки ›</span>
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span id="cart-where-icon" class="where-badge-icon where-badge-icon--cart" aria-hidden="true"></span>
+                <span class="min-w-0">
+                  <span id="cart-where-mode" class="block text-[10px] font-bold uppercase text-gold-dark">Доставка</span>
+                  <span id="cart-where-address" class="block text-xs sm:text-sm font-extrabold text-ink truncate">Укажите адрес доставки ›</span>
+                </span>
               </span>
               <span id="ui-cart-change-btn" class="text-xs font-bold text-gold-dark shrink-0">Изменить ›</span>
             </button>
@@ -724,6 +759,12 @@
     const FREE_WITH_DISH_IDS = new Set([701, 702]);
     const EXCLUDED_FROM_PROMO_CATS = new Set(['addons', 'drinks']);
     const EXCLUDED_FROM_PROMO_IDS = new Set([502, 503, 504, 505]);
+
+    const ADDR_ICONS = {
+      pin: `<svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>`,
+      courier: `<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M9 17.5h6"/><path d="M4.5 14h4.5l2-5h3.5l1.5 5h3.5"/><path d="M14.5 9V6.5h2.5"/><path d="M5 10h4v4H5z"/></svg>`,
+      cafe: `<svg viewBox="0 0 24 24"><path d="M3 10h18l-1.5-5h-15L3 10z"/><path d="M3 10a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 3 2.1"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>`,
+    };
 
     const DELIVERY_POLYGON_LON_LAT = [
       [36.61090691552728, 55.18554685760684],
@@ -1072,25 +1113,34 @@
     function renderWhereLabels() {
       const subEl = document.getElementById('header-where-sub');
       const valEl = document.getElementById('header-where-value');
+      const headerIconEl = document.getElementById('header-where-icon');
       const cartModeEl = document.getElementById('cart-where-mode');
       const cartAddrEl = document.getElementById('cart-where-address');
+      const cartIconEl = document.getElementById('cart-where-icon');
 
+      let iconKey = 'pin';
       if (isPickupMode) {
+        iconKey = 'cafe';
         if (subEl) subEl.textContent = t('whereSubPickup');
         if (valEl) valEl.textContent = `${PICKUP_CAFE_ADDRESS} ›`;
         if (cartModeEl) cartModeEl.textContent = t('pickupBtn');
         if (cartAddrEl) cartAddrEl.textContent = PICKUP_CAFE_ADDRESS;
       } else if (selectedDeliveryAddress) {
+        iconKey = 'courier';
         if (subEl) subEl.textContent = t('whereSubSaved');
         if (valEl) valEl.textContent = `${selectedDeliveryAddress} ›`;
         if (cartModeEl) cartModeEl.textContent = t('deliveryBtn');
         if (cartAddrEl) cartAddrEl.textContent = selectedDeliveryAddress;
       } else {
+        iconKey = 'pin';
         if (subEl) subEl.textContent = t('whereSubCalc');
         if (valEl) valEl.textContent = t('wherePrompt');
         if (cartModeEl) cartModeEl.textContent = t('deliveryBtn');
         if (cartAddrEl) cartAddrEl.textContent = t('wherePrompt');
       }
+
+      if (headerIconEl) headerIconEl.innerHTML = ADDR_ICONS[iconKey] || ADDR_ICONS.pin;
+      if (cartIconEl) cartIconEl.innerHTML = ADDR_ICONS[iconKey] || ADDR_ICONS.pin;
     }
 
     function switchWhereTab(pickup) {
@@ -2077,7 +2127,6 @@
     document.getElementById('cart-modal').addEventListener('click', e => { if (e.target.id === 'cart-modal') closeCartModal(); });
     document.getElementById('order-status-modal').addEventListener('click', e => { if (e.target.id === 'order-status-modal') closeOrderStatusModal(); });
 
-    // Жёстко гасим double-tap zoom на мобильных (кроме карты и полей ввода)
     let lastTouchEndTime = 0;
     document.addEventListener('touchend', (e) => {
       if (e.target && e.target.closest && e.target.closest('#map-picker-canvas')) return;
